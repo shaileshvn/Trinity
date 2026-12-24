@@ -10,7 +10,7 @@ const ECC = 26; // error correction bytes, one block
 const FORMAT = 0b111011111000100; // level L, mask 0
 export const QR_MAX = 106;
 
-const PREFIX = 'ultron-link:';
+const PREFIX = 'trinity-link:';
 const TAILNET_HOST = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.ts\.net$/;
 const PAIR_KEY = /^[A-Za-z0-9_-]{16,64}$/;
 

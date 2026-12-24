@@ -7,10 +7,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ultron.channels._stubs import ChannelStatus
-from ultron.channels.twitter_channel import TwitterChannel
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import ChannelRegistry
+from trinity.channels._stubs import ChannelStatus
+from trinity.channels.twitter_channel import TwitterChannel
+from trinity.core.events import EventBus, EventType
+from trinity.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -78,14 +78,14 @@ class TestSend:
         mock_response.status_code = 201
 
         with patch("httpx.post", return_value=mock_response) as mock_post:
-            result = ch.send("twitter", "Hello from Ultron!")
+            result = ch.send("twitter", "Hello from Trinity!")
             assert result is True
             mock_post.assert_called_once()
             call_args = mock_post.call_args
             url = call_args[0][0]
             assert "api.twitter.com/2/tweets" in url
             payload = call_args[1]["json"]
-            assert payload["text"] == "Hello from Ultron!"
+            assert payload["text"] == "Hello from Trinity!"
             assert "reply" not in payload
 
     def test_send_as_reply(self):

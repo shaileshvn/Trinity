@@ -1,0 +1,12 @@
+[package]
+name = "trinity-scheduler"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+trinity-core = { path = "../trinity-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rusqlite = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }

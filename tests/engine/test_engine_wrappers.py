@@ -8,12 +8,12 @@ from typing import Any, Dict, List
 
 import pytest
 
-from ultron.core.events import EventBus
-from ultron.core.types import Message, Role
-from ultron.engine._stubs import InferenceEngine, StreamChunk
-from ultron.engine.multi import MultiEngine
-from ultron.security.guardrails import GuardrailsEngine
-from ultron.telemetry.instrumented_engine import InstrumentedEngine
+from trinity.core.events import EventBus
+from trinity.core.types import Message, Role
+from trinity.engine._stubs import InferenceEngine, StreamChunk
+from trinity.engine.multi import MultiEngine
+from trinity.security.guardrails import GuardrailsEngine
+from trinity.telemetry.instrumented_engine import InstrumentedEngine
 
 
 def test_multi_engine_preserves_known_owner_when_discovery_fails(monkeypatch):

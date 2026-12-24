@@ -1,23 +1,23 @@
-# Open Ultron for Android
+# Trinity for Android
 
-The Ultron HUD on your phone. It runs in two modes and switches by itself:
+The Trinity HUD on your phone. It runs in two modes and switches by itself:
 
 - **Linked to your PC**: when the PC answers over Tailscale, the phone uses the PC's
-  brain and tools, its Ultron voice, and the same chat history as the PC.
+  brain and tools, its Trinity voice, and the same chat history as the PC.
 - **Standalone**: away from the PC, the phone answers with free cloud keys (copied from
   your PC when you link, or added on the phone) or with Google's Gemma running on the
   phone itself, and speaks with Android's voice. If one fails, the next one answers. Chats
   are kept on the phone and added to the PC's history the next time it links.
 
 This is a test version: tested in an Android emulator, and run on real Xiaomi, Honor, Samsung, Motorola and Pixel phones. Download the APK from
-[Releases](https://github.com/codeWithNitish01/OpenUltron/releases), or see Build.
+[Releases](https://github.com/your_name/trinity/releases), or see Build.
 
 ## Set up without a PC
 
-The first start asks how Ultron should think (later: Settings > **Set up Ultron's brain**):
+The first start asks how Trinity should think (later: Settings > **Set up Trinity's brain**):
 
 - **AI key**: the app opens OpenRouter, NVIDIA or Google (free), or Claude or OpenAI (paid);
-  you create a key, copy it, and tap **Paste my key**. It is tried before it is saved. With more than one key, Ultron
+  you create a key, copy it, and tap **Paste my key**. It is tried before it is saved. With more than one key, Trinity
   switches when one is busy. Google's is the most reliable for photos; on its free plan,
   Google may use what you send to improve its products. A paid AI is never used until you
   switch it on and accept the cost warning.
@@ -30,10 +30,10 @@ OmniRoute runs on a PC: link the phone to use it.
 
 1. Install [Tailscale](https://tailscale.com/download) on the PC and the phone, and sign
    in to the same account on both.
-2. On the PC, in a terminal: `tailscale serve --bg 8001` (8001 is Ultron's API port;
+2. On the PC, in a terminal: `tailscale serve --bg 8001` (8001 is Trinity's API port;
    use yours). Only devices on your tailnet can reach it.
-3. In the Ultron HUD on the PC: Settings > Phone > **Pair my phone**. It shows a QR code.
-4. On the phone, open Ultron: Settings > **Scan the QR code**, and say yes to linking.
+3. In the Trinity HUD on the PC: Settings > Phone > **Pair my phone**. It shows a QR code.
+4. On the phone, open Trinity: Settings > **Scan the QR code**, and say yes to linking.
    (Or type in the PC address and pairing key shown under the code.)
 
 Tap the core to talk. **Unpair all phones** on the PC locks every phone out at once.
@@ -70,10 +70,10 @@ The phone looks things up itself, with any AI, Gemma too: "weather in Pune", "wh
 
 ## Pilot (Android 11 or newer)
 
-Tap the crosshair and say what to do: "open Clock and set an alarm for 7". Ultron reads the
+Tap the crosshair and say what to do: "open Clock and set an alarm for 7". Trinity reads the
 names of the buttons on the screen, asks your AI for the next step, and taps, types or scrolls.
 
-- Off until you allow **Ultron Pilot** in Android's Accessibility settings. It switches itself off
+- Off until you allow **Trinity Pilot** in Android's Accessibility settings. It switches itself off
   after 5 quiet minutes, and stops when the phone locks.
 - The words on the screen go to the AI you chose. Card numbers and one-time codes are hidden first.
 - It asks on its own bar before sending, buying, deleting, installing and similar taps. It never

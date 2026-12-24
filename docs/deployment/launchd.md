@@ -1,14 +1,14 @@
 # launchd Service (macOS)
 
-Ultron includes a launchd property list (plist) for running the API server as a background service on macOS. This provides automatic startup at login, automatic restart if the process exits, and log capture.
+Trinity includes a launchd property list (plist) for running the API server as a background service on macOS. This provides automatic startup at login, automatic restart if the process exits, and log capture.
 
 ## Prerequisites
 
-Before installing the service, ensure that Ultron is installed and the `ultron` command is available at `/usr/local/bin/ultron`. If you installed via `uv` or `pip` with a different prefix, adjust the path in the plist accordingly.
+Before installing the service, ensure that Trinity is installed and the `trinity` command is available at `/usr/local/bin/trinity`. If you installed via `uv` or `pip` with a different prefix, adjust the path in the plist accordingly.
 
 ```bash
-git clone https://github.com/codeWithNitish01/OpenUltron.git && cd OpenUltron && uv sync --extra server
-which ultron  # Verify the installation path
+git clone https://github.com/your_name/trinity.git && cd Trinity && uv sync --extra server
+which trinity  # Verify the installation path
 ```
 
 Also ensure that an inference engine (such as Ollama) is running and accessible on the machine.
@@ -18,8 +18,8 @@ Also ensure that an inference engine (such as Ollama) is running and accessible 
 Copy the plist file to `~/Library/LaunchAgents` and load it:
 
 ```bash
-cp deploy/launchd/com.openjarvis.plist ~/Library/LaunchAgents/
-launchctl load ~/Library/LaunchAgents/com.openjarvis.plist
+cp deploy/launchd/com.trinity.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.trinity.plist
 ```
 
 The service starts immediately (due to `RunAtLoad`) and will automatically restart at each login.
@@ -28,17 +28,17 @@ The service starts immediately (due to `RunAtLoad`) and will automatically resta
     The plist binds `127.0.0.1` — reachable from this Mac but not the network,
     the right default for a personal device, and no API key is needed. To
     expose it on your LAN, change the host to `0.0.0.0` **and** uncomment the
-    `EnvironmentVariables` block to set `OPENJARVIS_API_KEY`
-    (`ultron auth generate-key`); an unauthenticated `0.0.0.0` server refuses
+    `EnvironmentVariables` block to set `TRINITY_SERVER_KEY`
+    (`trinity auth generate-key`); an unauthenticated `0.0.0.0` server refuses
     to start.
 
 Verify it is running:
 
 ```bash
-launchctl list | grep openjarvis
+launchctl list | grep trinity
 ```
 
-You should see a line with the PID and the label `com.openjarvis`. A `0` in the status column indicates the service is running normally.
+You should see a line with the PID and the label `com.trinity`. A `0` in the status column indicates the service is running normally.
 
 Confirm the server is responding:
 
@@ -48,7 +48,7 @@ curl http://localhost:8000/health
 
 ## Plist Reference
 
-The provided plist file at `deploy/launchd/com.openjarvis.plist`:
+The provided plist file at `deploy/launchd/com.trinity.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -57,10 +57,10 @@ The provided plist file at `deploy/launchd/com.openjarvis.plist`:
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.openjarvis</string>
+    <string>com.trinity</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/local/bin/ultron</string>
+        <string>/usr/local/bin/trinity</string>
         <string>serve</string>
         <string>--host</string>
         <string>127.0.0.1</string>
@@ -70,7 +70,7 @@ The provided plist file at `deploy/launchd/com.openjarvis.plist`:
     <!-- To expose on the LAN: set host to 0.0.0.0 and uncomment this block.
     <key>EnvironmentVariables</key>
     <dict>
-        <key>OPENJARVIS_API_KEY</key>
+        <key>TRINITY_SERVER_KEY</key>
         <string>REPLACE_WITH_A_REAL_KEY</string>
     </dict>
     -->
@@ -79,9 +79,9 @@ The provided plist file at `deploy/launchd/com.openjarvis.plist`:
     <key>KeepAlive</key>
     <true/>
     <key>StandardOutPath</key>
-    <string>/tmp/openjarvis.stdout.log</string>
+    <string>/tmp/trinity.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/tmp/openjarvis.stderr.log</string>
+    <string>/tmp/trinity.stderr.log</string>
 </dict>
 </plist>
 ```
@@ -90,12 +90,12 @@ The provided plist file at `deploy/launchd/com.openjarvis.plist`:
 
 | Key                  | Value                          | Description                                                                                          |
 |----------------------|--------------------------------|------------------------------------------------------------------------------------------------------|
-| `Label`              | `com.openjarvis`               | Unique identifier for the service. Used with `launchctl` commands to manage the service.             |
-| `ProgramArguments`   | `["/usr/local/bin/ultron", "serve", "--host", "127.0.0.1", "--port", "8000"]` | The command and arguments to execute. Binds loopback by default; see the note above to expose on the LAN with an API key. |
+| `Label`              | `com.trinity`               | Unique identifier for the service. Used with `launchctl` commands to manage the service.             |
+| `ProgramArguments`   | `["/usr/local/bin/trinity", "serve", "--host", "127.0.0.1", "--port", "8000"]` | The command and arguments to execute. Binds loopback by default; see the note above to expose on the LAN with an API key. |
 | `RunAtLoad`          | `true`                         | Start the service immediately when the plist is loaded (and on each login).                          |
 | `KeepAlive`          | `true`                         | Automatically restart the service if it exits for any reason. launchd monitors the process and relaunches it. |
-| `StandardOutPath`    | `/tmp/openjarvis.stdout.log`   | File where standard output is written. Contains server startup messages and access logs.             |
-| `StandardErrorPath`  | `/tmp/openjarvis.stderr.log`   | File where standard error is written. Contains error messages and stack traces.                      |
+| `StandardOutPath`    | `/tmp/trinity.stdout.log`   | File where standard output is written. Contains server startup messages and access logs.             |
+| `StandardErrorPath`  | `/tmp/trinity.stderr.log`   | File where standard error is written. Contains error messages and stack traces.                      |
 
 ## Viewing Logs
 
@@ -103,13 +103,13 @@ Server output is written to the two log files specified in the plist:
 
 ```bash
 # View standard output (startup messages, access logs)
-cat /tmp/openjarvis.stdout.log
+cat /tmp/trinity.stdout.log
 
 # View standard error (errors, warnings)
-cat /tmp/openjarvis.stderr.log
+cat /tmp/trinity.stderr.log
 
 # Follow logs in real time
-tail -f /tmp/openjarvis.stdout.log /tmp/openjarvis.stderr.log
+tail -f /tmp/trinity.stdout.log /tmp/trinity.stderr.log
 ```
 
 !!! tip "Persistent log location"
@@ -117,9 +117,9 @@ tail -f /tmp/openjarvis.stdout.log /tmp/openjarvis.stderr.log
 
     ```xml
     <key>StandardOutPath</key>
-    <string>/Users/yourname/.openjarvis/openjarvis.stdout.log</string>
+    <string>/Users/yourname/.trinity/trinity.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/yourname/.openjarvis/openjarvis.stderr.log</string>
+    <string>/Users/yourname/.trinity/trinity.stderr.log</string>
     ```
 
     After changing the plist, unload and reload the service for the changes to take effect.
@@ -130,10 +130,10 @@ tail -f /tmp/openjarvis.stdout.log /tmp/openjarvis.stderr.log
 
 ```bash
 # Load the service (starts it due to RunAtLoad)
-launchctl load ~/Library/LaunchAgents/com.openjarvis.plist
+launchctl load ~/Library/LaunchAgents/com.trinity.plist
 
 # Unload the service (stops it and prevents it from starting at login)
-launchctl unload ~/Library/LaunchAgents/com.openjarvis.plist
+launchctl unload ~/Library/LaunchAgents/com.trinity.plist
 ```
 
 ### Starting and Stopping
@@ -142,10 +142,10 @@ If the service is loaded but you want to manually stop or start it without unloa
 
 ```bash
 # Stop the service
-launchctl stop com.openjarvis
+launchctl stop com.trinity
 
 # Start the service
-launchctl start com.openjarvis
+launchctl start com.trinity
 ```
 
 !!! warning
@@ -154,8 +154,8 @@ launchctl start com.openjarvis
 ### Checking Status
 
 ```bash
-# List all loaded services matching "openjarvis"
-launchctl list | grep openjarvis
+# List all loaded services matching "trinity"
+launchctl list | grep trinity
 ```
 
 The output columns are:
@@ -164,7 +164,7 @@ The output columns are:
 |--------|----------------------------------------------------------------|
 | PID    | Process ID (or `-` if not running)                             |
 | Status | Last exit status (`0` = normal)                                |
-| Label  | The service label (`com.openjarvis`)                           |
+| Label  | The service label (`com.trinity`)                           |
 
 ## Configuration Changes
 
@@ -175,7 +175,7 @@ Edit the `ProgramArguments` array in the plist. Each argument must be a separate
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/usr/local/bin/ultron</string>
+    <string>/usr/local/bin/trinity</string>
     <string>serve</string>
     <string>--host</string>
     <string>127.0.0.1</string>
@@ -191,7 +191,7 @@ Add additional arguments to the array:
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/usr/local/bin/ultron</string>
+    <string>/usr/local/bin/trinity</string>
     <string>serve</string>
     <string>--host</string>
     <string>0.0.0.0</string>
@@ -211,21 +211,21 @@ Add an `EnvironmentVariables` dictionary to the plist:
 ```xml
 <key>EnvironmentVariables</key>
 <dict>
-    <key>OPENJARVIS_ENGINE_DEFAULT</key>
+    <key>TRINITY_ENGINE_DEFAULT</key>
     <string>ollama</string>
-    <key>OPENJARVIS_OLLAMA_HOST</key>
+    <key>TRINITY_OLLAMA_HOST</key>
     <string>http://localhost:11434</string>
 </dict>
 ```
 
-### Using a Different `ultron` Binary Path
+### Using a Different `trinity` Binary Path
 
-If `ultron` is installed in a virtual environment or a non-standard location, update the first element of `ProgramArguments`:
+If `trinity` is installed in a virtual environment or a non-standard location, update the first element of `ProgramArguments`:
 
 ```xml
 <key>ProgramArguments</key>
 <array>
-    <string>/Users/yourname/.local/bin/ultron</string>
+    <string>/Users/yourname/.local/bin/trinity</string>
     <string>serve</string>
     <string>--host</string>
     <string>0.0.0.0</string>
@@ -239,22 +239,22 @@ If `ultron` is installed in a virtual environment or a non-standard location, up
 After editing the plist file, unload and reload the service:
 
 ```bash
-launchctl unload ~/Library/LaunchAgents/com.openjarvis.plist
-launchctl load ~/Library/LaunchAgents/com.openjarvis.plist
+launchctl unload ~/Library/LaunchAgents/com.trinity.plist
+launchctl load ~/Library/LaunchAgents/com.trinity.plist
 ```
 
 ## System-Wide Installation
 
-The instructions above install the service as a **user agent** (runs only when you are logged in). To run Ultron as a system-wide daemon that starts at boot regardless of user login:
+The instructions above install the service as a **user agent** (runs only when you are logged in). To run Trinity as a system-wide daemon that starts at boot regardless of user login:
 
 1. Copy the plist to `/Library/LaunchDaemons/` (requires `sudo`).
 2. Set the file ownership to `root:wheel`.
 3. Optionally add a `UserName` key to run as a specific user.
 
 ```bash
-sudo cp deploy/launchd/com.openjarvis.plist /Library/LaunchDaemons/
-sudo chown root:wheel /Library/LaunchDaemons/com.openjarvis.plist
-sudo launchctl load /Library/LaunchDaemons/com.openjarvis.plist
+sudo cp deploy/launchd/com.trinity.plist /Library/LaunchDaemons/
+sudo chown root:wheel /Library/LaunchDaemons/com.trinity.plist
+sudo launchctl load /Library/LaunchDaemons/com.trinity.plist
 ```
 
 !!! note
@@ -262,5 +262,5 @@ sudo launchctl load /Library/LaunchDaemons/com.openjarvis.plist
 
     ```xml
     <key>UserName</key>
-    <string>openjarvis</string>
+    <string>trinity</string>
     ```

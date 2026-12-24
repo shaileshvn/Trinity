@@ -10,8 +10,8 @@ from types import SimpleNamespace as NS
 import httpx
 import pytest
 
-from ultron.server import pilot_mode as pm
-from ultron.server import ultron_brain as b
+from trinity.server import pilot_mode as pm
+from trinity.server import trinity_brain as b
 
 
 def text(s: str) -> str:

@@ -59,7 +59,7 @@ class TestDockerFiles:
     def test_dockerfile_has_entrypoint(self):
         content = (DOCKER_DIR / "Dockerfile").read_text()
         assert "ENTRYPOINT" in content
-        assert "ultron" in content
+        assert "trinity" in content
 
     def test_dockerfile_copies_forced_package_includes(self):
         # Every Dockerfile that builds the wheel from an explicit `COPY src/`
@@ -112,7 +112,7 @@ class TestDockerFiles:
 
         # Basic structural checks without requiring PyYAML
         assert "services:" in content
-        assert "ultron:" in content
+        assert "trinity:" in content
 
         if yaml_mod is not None:
             data = yaml_mod.safe_load(content)
@@ -120,7 +120,7 @@ class TestDockerFiles:
 
     def test_docker_compose_has_services(self):
         content = (DOCKER_DIR / "docker-compose.yml").read_text()
-        assert "ultron:" in content
+        assert "trinity:" in content
         assert "ollama:" in content
 
     def test_dockerfiles_build_native_rust_extension(self):
@@ -132,9 +132,9 @@ class TestDockerFiles:
         ]
         required_markers = [
             "maturin build --release",
-            "rust/crates/ultron-python/Cargo.toml",
-            "/tmp/openjarvis-rust-wheel/*.whl",
-            "import openjarvis_rust",
+            "rust/crates/trinity-python/Cargo.toml",
+            "/tmp/trinity-rust-wheel/*.whl",
+            "import trinity_rust",
         ]
         workspace = tomllib.loads((ROOT / "rust" / "Cargo.toml").read_text())
         rust_version = workspace["workspace"]["package"]["rust-version"]
@@ -158,7 +158,7 @@ class TestDockerFiles:
             ), f"{name}: rust workspace copied after native build"
 
     def test_systemd_service_exists(self):
-        assert (SYSTEMD_DIR / "openjarvis.service").is_file()
+        assert (SYSTEMD_DIR / "trinity.service").is_file()
 
 
 class TestImagePinning:
@@ -278,7 +278,7 @@ class TestSystemdHardening:
     """#564 — systemd unit ships secrets via EnvironmentFile and is sandboxed."""
 
     def _service(self) -> str:
-        return (SYSTEMD_DIR / "openjarvis.service").read_text()
+        return (SYSTEMD_DIR / "trinity.service").read_text()
 
     def test_environment_file_for_secrets(self):
         assert "EnvironmentFile=" in self._service()

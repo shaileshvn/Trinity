@@ -5,9 +5,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from ultron.core.types import StepType, Trace, TraceStep
-from ultron.learning.learning_orchestrator import LearningOrchestrator
-from ultron.traces.store import TraceStore
+from trinity.core.types import StepType, Trace, TraceStep
+from trinity.learning.learning_orchestrator import LearningOrchestrator
+from trinity.traces.store import TraceStore
 
 # ---------------------------------------------------------------------------
 # Helpers

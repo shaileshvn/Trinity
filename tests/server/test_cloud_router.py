@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from ultron.core.types import Message
-from ultron.server import cloud_router
+from trinity.core.types import Message
+from trinity.server import cloud_router
 
 
 @pytest.mark.parametrize(
@@ -162,12 +162,12 @@ async def test_cloud_key_file_is_utf8_with_windows_default_encoding(
         monkeypatch.setattr(cloud_router, "_CLOUD_ENV_FILE", env_file)
         keys = cloud_router._load_keys()
     else:
-        from ultron.server import routes
+        from trinity.server import routes
 
         monkeypatch.setattr(routes, "get_config_dir", lambda: tmp_path)
         cloud = MagicMock()
         cloud.health.return_value = False
-        monkeypatch.setattr("ultron.engine.cloud.CloudEngine", lambda: cloud)
+        monkeypatch.setattr("trinity.engine.cloud.CloudEngine", lambda: cloud)
         request = SimpleNamespace(json=AsyncMock(return_value={}))
         result = await routes.reload_cloud_engine(request)
         assert result["status"] == "no_cloud"
@@ -181,10 +181,10 @@ async def test_cloud_key_file_is_utf8_with_windows_default_encoding(
 async def test_stream_local_sets_num_ctx_and_disables_thinking(monkeypatch):
     import json
 
-    from ultron.server import cloud_router
+    from trinity.server import cloud_router
 
     captured_payloads = []
-    monkeypatch.delenv("ULTRON_NUM_CTX", raising=False)
+    monkeypatch.delenv("TRINITY_NUM_CTX", raising=False)
 
     class _FakeResp:
         def raise_for_status(self):
@@ -225,10 +225,10 @@ async def test_stream_local_sets_num_ctx_and_disables_thinking(monkeypatch):
     assert captured_payloads[0][2]["think"] is False
     assert captured_payloads[0][2]["options"]["num_ctx"] == 8192
 
-    monkeypatch.setenv("ULTRON_NUM_CTX", "4096")
+    monkeypatch.setenv("TRINITY_NUM_CTX", "4096")
     _ = [chunk async for chunk in cloud_router.stream_local("qwen3.5:2b", [msg])]
     assert captured_payloads[1][2]["options"]["num_ctx"] == 4096
 
-    monkeypatch.setenv("ULTRON_NUM_CTX", "abc")
+    monkeypatch.setenv("TRINITY_NUM_CTX", "abc")
     _ = [chunk async for chunk in cloud_router.stream_local("qwen3.5:2b", [msg])]
     assert captured_payloads[2][2]["options"]["num_ctx"] == 8192

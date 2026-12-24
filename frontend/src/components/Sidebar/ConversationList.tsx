@@ -34,76 +34,24 @@ export function ConversationList({ searchQuery }: Props) {
       )
     : conversations;
 
-  if (filtered.length === 0) {
-    return (
-      <div className="px-3 py-8 text-center text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-        {searchQuery ? 'No matching chats' : 'No conversations yet'}
-      </div>
-    );
-  }
+  if (filtered.length === 0) return <p>{searchQuery ? 'No chat with that name' : 'Your chats will be here'}</p>;
 
   return (
-    <div className="flex flex-col gap-0.5 py-1">
+    <ul>
       {filtered.map((conv) => {
-        const isActive = conv.id === activeId;
-        const isStreaming = conv.id === streamingConversationId;
+        const streaming = conv.id === streamingConversationId;
         return (
-          <div
-            key={conv.id}
-            className="group flex items-center rounded-lg cursor-pointer transition-colors"
-            style={{
-              background: isActive ? 'var(--color-bg-tertiary)' : 'transparent',
-            }}
-            onMouseEnter={(e) => {
-              if (!isActive) e.currentTarget.style.background = 'var(--color-bg-secondary)';
-            }}
-            onMouseLeave={(e) => {
-              if (!isActive) e.currentTarget.style.background = 'transparent';
-            }}
-          >
-            <button
-              onClick={() => {
-                selectConversation(conv.id);
-                navigate('/');
-              }}
-              className="flex-1 text-left px-3 py-2 min-w-0 cursor-pointer"
-            >
-              <div
-                className="text-sm truncate"
-                style={{
-                  color: isActive ? 'var(--color-text)' : 'var(--color-text-secondary)',
-                  fontWeight: isActive ? 500 : 400,
-                }}
-              >
-                {conv.title}
-              </div>
-              <div className="text-[11px] mt-0.5" style={{ color: 'var(--color-text-tertiary)' }}>
-                {formatRelativeTime(conv.updatedAt)}
-              </div>
+          <li key={conv.id} data-on={conv.id === activeId}>
+            <button onClick={() => { selectConversation(conv.id); navigate('/'); }}>
+              <b>{conv.title}</b><span>{formatRelativeTime(conv.updatedAt)}</span>
             </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                deleteConversation(conv.id);
-              }}
-              disabled={isStreaming}
-              className="p-1.5 mr-1 rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-30"
-              style={{ color: 'var(--color-text-tertiary)' }}
-              onMouseEnter={(e) => {
-                if (!isStreaming) e.currentTarget.style.color = 'var(--color-error)';
-              }}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-tertiary)')}
-              title={
-                isStreaming
-                  ? 'Stop generating before deleting this conversation'
-                  : 'Delete conversation'
-              }
-            >
-              <Trash2 size={14} />
+            <button className="sh-icon" onClick={() => deleteConversation(conv.id)} disabled={streaming}
+              aria-label={`Delete ${conv.title}`} title={streaming ? 'She is still answering in this chat' : 'Delete chat'}>
+              <Trash2 size={15} />
             </button>
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

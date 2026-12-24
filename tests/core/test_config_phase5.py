@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.core.config import UltronConfig, load_config
-from ultron.core.registry import BenchmarkRegistry
+from trinity.core.config import TrinityConfig, load_config
+from trinity.core.registry import BenchmarkRegistry
 
 
 class TestBenchmarkRegistry:
@@ -30,25 +30,25 @@ class TestBenchmarkRegistry:
 
 
 class TestConfigPhase5:
-    def test_ultron_config_loads(self):
-        cfg = UltronConfig()
+    def test_trinity_config_loads(self):
+        cfg = TrinityConfig()
         assert cfg.engine is not None
         assert cfg.learning is not None
 
     def test_benchmark_registry_importable(self):
-        from ultron.core.registry import BenchmarkRegistry
+        from trinity.core.registry import BenchmarkRegistry
 
         assert BenchmarkRegistry is not None
 
     def test_registry_isolation(self):
         """BenchmarkRegistry entries don't leak into other registries."""
-        from ultron.core.registry import ModelRegistry
+        from trinity.core.registry import ModelRegistry
 
         BenchmarkRegistry.register_value("iso-test", "bench-value")
         with pytest.raises(KeyError):
             ModelRegistry.get("iso-test")
 
     def test_load_config_default(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("OPENJARVIS_HOME", str(tmp_path / "home"))
+        monkeypatch.setenv("TRINITY_HOME", str(tmp_path / "home"))
         cfg = load_config(tmp_path / "missing-config.toml")
-        assert isinstance(cfg, UltronConfig)
+        assert isinstance(cfg, TrinityConfig)

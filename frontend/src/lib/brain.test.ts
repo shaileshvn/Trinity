@@ -63,7 +63,7 @@ describe('the PC’s keys', () => {
     const f = vi.fn(async () => new Response(JSON.stringify({ nvidia: NV, openrouter: '' })));
     vi.stubGlobal('fetch', f);
     await copyPcKeys('https://pc.tail1.ts.net', 'pair');
-    expect(f).toHaveBeenCalledWith('https://pc.tail1.ts.net/v1/ultron/phone/keys', expect.objectContaining({ headers: { 'X-Ultron-Phone': 'pair' } }));
+    expect(f).toHaveBeenCalledWith('https://pc.tail1.ts.net/v1/trinity/phone/keys', expect.objectContaining({ headers: { 'X-Trinity-Phone': 'pair' } }));
     vi.stubGlobal('fetch', async () => new Response('', { status: 404 })); // an older PC
     await copyPcKeys('https://pc.tail1.ts.net', 'pair');
     expect(pcKeys().nvidia).toBe(NV);
@@ -83,14 +83,14 @@ describe('the PC’s keys', () => {
     vi.stubGlobal('fetch', f);
 
     await copyPcKeys('https://pc.tail1.ts.net', 'pair');
-    expect(f).toHaveBeenCalledWith('https://pc.tail1.ts.net/v1/ultron/phone/keys', expect.anything());
+    expect(f).toHaveBeenCalledWith('https://pc.tail1.ts.net/v1/trinity/phone/keys', expect.anything());
     expect(pcKeys().nvidia).toBe(NV);
     expect(pcKeys().claude).toBeUndefined();
     expect(pcKeys().other).toBeUndefined();
     expect(pcKeys().paid_available).toEqual(['claude', 'other']);
 
     await copyPcKeys('https://pc.tail1.ts.net', 'pair', true);
-    expect(f).toHaveBeenLastCalledWith('https://pc.tail1.ts.net/v1/ultron/phone/keys?paid=1', expect.anything());
+    expect(f).toHaveBeenLastCalledWith('https://pc.tail1.ts.net/v1/trinity/phone/keys?paid=1', expect.anything());
     expect(pcKeys().claude).toBe(CL);
     expect(pcKeys().other?.key).toBe('ds-1');
 

@@ -1,4 +1,4 @@
-"""Tests that intentional Quit Ultron flushes logs and exits cleanly with 0 (#173)."""
+"""Tests that intentional Quit Trinity flushes logs and exits cleanly with 0 (#173)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import types
 
 import pytest
 
-ultron_desktop = pytest.importorskip("ultron.ultron_desktop")
+trinity_desktop = pytest.importorskip("trinity.trinity_desktop")
 
 
 def _run_app(
@@ -40,16 +40,16 @@ def _run_app(
                 self._app.done = True
 
     monkeypatch.setitem(sys.modules, "pystray", types.SimpleNamespace(Icon=_FakeIcon))
-    monkeypatch.setattr(ultron_desktop.threading, "Thread", _FakeThread)
-    monkeypatch.setattr(ultron_desktop, "Widget", _FakeWidget)
+    monkeypatch.setattr(trinity_desktop.threading, "Thread", _FakeThread)
+    monkeypatch.setattr(trinity_desktop, "Widget", _FakeWidget)
     monkeypatch.setattr(
-        ultron_desktop.logging, "shutdown", lambda: events.append(("shutdown",))
+        trinity_desktop.logging, "shutdown", lambda: events.append(("shutdown",))
     )
     monkeypatch.setattr(
-        ultron_desktop.os, "_exit", lambda code: events.append(("exit", code))
+        trinity_desktop.os, "_exit", lambda code: events.append(("exit", code))
     )
 
-    app = object.__new__(ultron_desktop.UltronApp)
+    app = object.__new__(trinity_desktop.TrinityApp)
     app.done = False
     app._image = lambda _color: None
     app.menu = lambda: None

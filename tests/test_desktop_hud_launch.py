@@ -1,4 +1,4 @@
-"""Tests that ensure_services launches the HUD via python -m ultron.cli (#46)."""
+"""Tests that ensure_services launches the HUD via python -m trinity.cli (#46)."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-ultron_desktop = pytest.importorskip("ultron.ultron_desktop")
+trinity_desktop = pytest.importorskip("trinity.trinity_desktop")
 
 
-def test_ensure_services_starts_hud_with_python_module_not_ultron_exe(
+def test_ensure_services_starts_hud_with_python_module_not_trinity_exe(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls: list[list[str]] = []
@@ -21,22 +21,22 @@ def test_ensure_services_starts_hud_with_python_module_not_ultron_exe(
         calls.append(list(cmd))
         return _FakeProc()
 
-    monkeypatch.setattr(ultron_desktop, "HOME_DIR", tmp_path)
-    monkeypatch.setattr(ultron_desktop, "ROOT", tmp_path)
-    monkeypatch.setattr(ultron_desktop, "_CHILDREN", [])
-    monkeypatch.setattr(ultron_desktop, "_uses_local_omniroute", lambda: False)
-    monkeypatch.setattr(ultron_desktop, "_api_port", lambda: 8123)
-    monkeypatch.setattr(ultron_desktop, "_pick_port", lambda *_a, **_k: 5273)
-    monkeypatch.setattr(ultron_desktop, "_is_hud", lambda _port: False)
-    monkeypatch.setattr(ultron_desktop, "_port_open", lambda _port: True)
-    monkeypatch.setattr(ultron_desktop.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(trinity_desktop, "HOME_DIR", tmp_path)
+    monkeypatch.setattr(trinity_desktop, "ROOT", tmp_path)
+    monkeypatch.setattr(trinity_desktop, "_CHILDREN", [])
+    monkeypatch.setattr(trinity_desktop, "_uses_local_omniroute", lambda: False)
+    monkeypatch.setattr(trinity_desktop, "_api_port", lambda: 8123)
+    monkeypatch.setattr(trinity_desktop, "_pick_port", lambda *_a, **_k: 5273)
+    monkeypatch.setattr(trinity_desktop, "_is_hud", lambda _port: False)
+    monkeypatch.setattr(trinity_desktop, "_port_open", lambda _port: True)
+    monkeypatch.setattr(trinity_desktop.subprocess, "Popen", fake_popen)
 
-    ultron_desktop.ensure_services()
+    trinity_desktop.ensure_services()
 
     assert len(calls) == 1
     cmd = calls[0]
     expected_py = str(tmp_path / ".venv" / "Scripts" / "python.exe")
-    assert cmd[:4] == [expected_py, "-m", "ultron.cli", "gui"]
+    assert cmd[:4] == [expected_py, "-m", "trinity.cli", "gui"]
     assert cmd[4:] == [
         "--no-browser",
         "--no-server",
@@ -45,14 +45,14 @@ def test_ensure_services_starts_hud_with_python_module_not_ultron_exe(
         "--frontend-port",
         "5273",
     ]
-    assert not any("ultron.exe" in part.lower() for part in cmd)
+    assert not any("trinity.exe" in part.lower() for part in cmd)
 
 
 def _join_hud_threads() -> None:
     import threading
 
     for t in threading.enumerate():
-        if t.name == "ultron-open-hud":
+        if t.name == "trinity-open-hud":
             t.join(timeout=5)
 
 
@@ -62,16 +62,16 @@ def test_open_hud_deduplicates_rapid_clicks(monkeypatch: pytest.MonkeyPatch) -> 
     gate = threading.Event()
     calls: list[list[str]] = []
 
-    monkeypatch.setattr(ultron_desktop, "_hud_window", lambda: 0)
-    monkeypatch.setattr(ultron_desktop, "EDGE", Path("msedge.exe"))
-    monkeypatch.setattr(ultron_desktop, "_is_hud", lambda p: gate.wait(2) and p == 5173)
-    monkeypatch.setattr(ultron_desktop.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(trinity_desktop, "_hud_window", lambda: 0)
+    monkeypatch.setattr(trinity_desktop, "EDGE", Path("msedge.exe"))
+    monkeypatch.setattr(trinity_desktop, "_is_hud", lambda p: gate.wait(2) and p == 5173)
+    monkeypatch.setattr(trinity_desktop.time, "sleep", lambda _s: None)
     monkeypatch.setattr(
-        ultron_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
+        trinity_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
     )
 
     for _ in range(5):
-        ultron_desktop.open_hud()
+        trinity_desktop.open_hud()
     gate.set()
     _join_hud_threads()
 
@@ -90,14 +90,14 @@ def test_open_hud_rechecks_window_before_launching_edge(
         focus_count += 1
         return next(focus_checks, True)
 
-    monkeypatch.setattr(ultron_desktop, "_focus_hud", fake_focus)
-    monkeypatch.setattr(ultron_desktop, "EDGE", Path("msedge.exe"))
-    monkeypatch.setattr(ultron_desktop, "_is_hud", lambda p: p == 5173)
+    monkeypatch.setattr(trinity_desktop, "_focus_hud", fake_focus)
+    monkeypatch.setattr(trinity_desktop, "EDGE", Path("msedge.exe"))
+    monkeypatch.setattr(trinity_desktop, "_is_hud", lambda p: p == 5173)
     monkeypatch.setattr(
-        ultron_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
+        trinity_desktop.subprocess, "Popen", lambda cmd, **_k: calls.append(list(cmd))
     )
 
-    ultron_desktop.open_hud()
+    trinity_desktop.open_hud()
     _join_hud_threads()
 
     assert focus_count == 2

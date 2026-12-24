@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from ultron.scheduler.scheduler import ScheduledTask
-from ultron.scheduler.tools import (
+from trinity.scheduler.scheduler import ScheduledTask
+from trinity.scheduler.tools import (
     CancelScheduledTaskTool,
     ListScheduledTasksTool,
     PauseScheduledTaskTool,

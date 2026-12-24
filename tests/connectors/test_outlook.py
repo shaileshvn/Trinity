@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from ultron.connectors.oauth import load_tokens
-from ultron.connectors.outlook import OutlookConnector
-from ultron.core.registry import ConnectorRegistry
+from trinity.connectors.oauth import load_tokens
+from trinity.connectors.outlook import OutlookConnector
+from trinity.core.registry import ConnectorRegistry
 
 
 def test_outlook_registered() -> None:

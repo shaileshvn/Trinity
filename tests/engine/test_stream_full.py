@@ -9,9 +9,9 @@ from typing import Any, Dict, List
 import httpx
 import pytest
 
-from ultron.core.types import Message, Role
-from ultron.engine._stubs import InferenceEngine, StreamChunk
-from ultron.engine.openai_compat_engines import VLLMEngine
+from trinity.core.types import Message, Role
+from trinity.engine._stubs import InferenceEngine, StreamChunk
+from trinity.engine.openai_compat_engines import VLLMEngine
 
 
 def _sse_transport(sse_lines: list[str]) -> httpx.MockTransport:

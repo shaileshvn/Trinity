@@ -6,8 +6,8 @@ vi.mock('@tauri-apps/api/core', () => ({
     onmessage = (_: unknown) => {};
   },
   invoke: async (cmd: string, args?: { data?: string }) => {
-    if (cmd === 'plugin:ultronbrain|vaultget') return { data: nativeVault.stored };
-    if (cmd === 'plugin:ultronbrain|vaultset') {
+    if (cmd === 'plugin:trinitybrain|vaultget') return { data: nativeVault.stored };
+    if (cmd === 'plugin:trinitybrain|vaultset') {
       if (nativeVault.failWrite) throw new Error('KeyStoreException');
       nativeVault.stored = args?.data ?? '';
     }
@@ -44,7 +44,7 @@ describe('Android Keystore vault', () => {
     saveLink({ ...loadLink(), address: 'https://my-pc.tail1.ts.net', key: 'pair-secret-123456', nvidia: NV, claude: CL });
     await new Promise((r) => setTimeout(r, 0));
 
-    const rawLink = localStorage.getItem('ultron.phone') || '';
+    const rawLink = localStorage.getItem('trinity.phone') || '';
     expect(rawLink).not.toContain('pair-secret-123456');
     expect(rawLink).not.toContain(NV);
     expect(rawLink).not.toContain(CL);
@@ -55,22 +55,22 @@ describe('Android Keystore vault', () => {
     expect(loadLink().key).toBe('pair-secret-123456');
     expect(loadLink().nvidia).toBe(NV);
     expect(getPhonePairKey()).toBe('pair-secret-123456');
-    expect(authHeaders()['X-Ultron-Phone']).toBe('pair-secret-123456');
+    expect(authHeaders()['X-Trinity-Phone']).toBe('pair-secret-123456');
   });
 
   it('migrates legacy plaintext secrets from localStorage into Keystore on startup', async () => {
     localStorage.setItem(
-      'ultron.phone',
+      'trinity.phone',
       JSON.stringify({ address: 'https://my-pc.tail1.ts.net', standalone: false, key: 'legacy-pair', nvidia: NV }),
     );
-    localStorage.setItem('ultron.phone.pckeys', JSON.stringify({ openrouter: 'or-legacy' }));
+    localStorage.setItem('trinity.phone.pckeys', JSON.stringify({ openrouter: 'or-legacy' }));
 
     await hydrateVault();
 
-    expect(localStorage.getItem('ultron.phone')).not.toContain('legacy-pair');
-    expect(localStorage.getItem('ultron.phone')).not.toContain(NV);
-    expect(localStorage.getItem('ultron.phone.pckeys')).toBeNull();
-    expect(JSON.parse(localStorage.getItem('ultron.phone') || '{}').address).toBe('https://my-pc.tail1.ts.net');
+    expect(localStorage.getItem('trinity.phone')).not.toContain('legacy-pair');
+    expect(localStorage.getItem('trinity.phone')).not.toContain(NV);
+    expect(localStorage.getItem('trinity.phone.pckeys')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('trinity.phone') || '{}').address).toBe('https://my-pc.tail1.ts.net');
     expect(loadLink().key).toBe('legacy-pair');
     expect(loadLink().nvidia).toBe(NV);
     expect(pcKeys().openrouter).toBe('or-legacy');
@@ -80,8 +80,8 @@ describe('Android Keystore vault', () => {
 
   it('stores copied PC keys in Keystore vault and blocks non-tailnet addresses in checkLink', async () => {
     const f = vi.fn(async (url: string) => {
-      if (url.endsWith('/v1/ultron/phone')) return new Response(JSON.stringify({ paired: true }));
-      if (url.endsWith('/v1/ultron/phone/keys')) return new Response(JSON.stringify({ nvidia: NV, paid_available: ['claude'] }));
+      if (url.endsWith('/v1/trinity/phone')) return new Response(JSON.stringify({ paired: true }));
+      if (url.endsWith('/v1/trinity/phone/keys')) return new Response(JSON.stringify({ nvidia: NV, paid_available: ['claude'] }));
       return new Response('{}');
     });
     vi.stubGlobal('fetch', f);
@@ -93,7 +93,7 @@ describe('Android Keystore vault', () => {
     saveLink({ ...loadLink(), address: 'https://my-pc.tail1.ts.net', key: 'pair-1234567890123456', standalone: false });
     expect(await checkLink()).toBe(true);
     await copyPcKeys('https://my-pc.tail1.ts.net', 'pair-1234567890123456');
-    expect(localStorage.getItem('ultron.phone.pckeys')).toBeNull();
+    expect(localStorage.getItem('trinity.phone.pckeys')).toBeNull();
     expect(pcKeys().nvidia).toBe(NV);
     expect(nativeVault.stored).toContain(NV);
   });
@@ -101,25 +101,25 @@ describe('Android Keystore vault', () => {
   it('keeps localStorage entries and falls back to localStorage if Keystore write fails during migration', async () => {
     nativeVault.failWrite = true;
     localStorage.setItem(
-      'ultron.phone',
+      'trinity.phone',
       JSON.stringify({ address: 'https://my-pc.tail1.ts.net', standalone: false, key: 'legacy-pair', nvidia: NV }),
     );
-    localStorage.setItem('ultron.phone.pckeys', JSON.stringify({ openrouter: 'or-legacy' }));
+    localStorage.setItem('trinity.phone.pckeys', JSON.stringify({ openrouter: 'or-legacy' }));
 
     await hydrateVault();
 
     expect(useVault()).toBe(false);
     expect(nativeVault.stored).toBe('');
-    expect(JSON.parse(localStorage.getItem('ultron.phone') || '{}')).toMatchObject({ key: 'legacy-pair', nvidia: NV });
-    expect(JSON.parse(localStorage.getItem('ultron.phone.pckeys') || '{}')).toEqual({ openrouter: 'or-legacy' });
+    expect(JSON.parse(localStorage.getItem('trinity.phone') || '{}')).toMatchObject({ key: 'legacy-pair', nvidia: NV });
+    expect(JSON.parse(localStorage.getItem('trinity.phone.pckeys') || '{}')).toEqual({ openrouter: 'or-legacy' });
     expect(loadLink().key).toBe('legacy-pair');
     expect(pcKeys().openrouter).toBe('or-legacy');
-    expect(authHeaders()['X-Ultron-Phone']).toBe('legacy-pair');
+    expect(authHeaders()['X-Trinity-Phone']).toBe('legacy-pair');
 
     // Subsequent saves continue using localStorage instead of dropping keys.
     saveLink({ ...loadLink(), claude: CL });
     await new Promise((r) => setTimeout(r, 0));
-    expect(JSON.parse(localStorage.getItem('ultron.phone') || '{}').claude).toBe(CL);
+    expect(JSON.parse(localStorage.getItem('trinity.phone') || '{}').claude).toBe(CL);
     expect(loadLink().claude).toBe(CL);
   });
 
@@ -131,11 +131,11 @@ describe('Android Keystore vault', () => {
     await new Promise((r) => setTimeout(r, 0));
 
     expect(useVault()).toBe(false);
-    expect(JSON.parse(localStorage.getItem('ultron.phone') || '{}')).toMatchObject({ key: 'new-pair-123456', claude: CL });
+    expect(JSON.parse(localStorage.getItem('trinity.phone') || '{}')).toMatchObject({ key: 'new-pair-123456', claude: CL });
     expect(loadLink().key).toBe('new-pair-123456');
 
     await copyPcKeys('https://my-pc.tail1.ts.net', 'new-pair-123456');
-    expect(JSON.parse(localStorage.getItem('ultron.phone.pckeys') || '{}')).toEqual({ nvidia: NV });
+    expect(JSON.parse(localStorage.getItem('trinity.phone.pckeys') || '{}')).toEqual({ nvidia: NV });
     expect(pcKeys().nvidia).toBe(NV);
   });
 });

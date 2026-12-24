@@ -1,5 +1,5 @@
 /**
- * The Android app's link to the desktop Ultron.
+ * The Android app's link to the desktop Trinity.
  *
  * Synced: the PC answered at the saved Tailscale address with the pairing key,
  * so the phone uses the PC's brain, tools, voice and shared history.
@@ -33,8 +33,8 @@ export type PhoneLink = {
   gemmaFirst: boolean;
 };
 
-const LINK = 'ultron.phone';
-const QUEUE = 'ultron.phone.queue';
+const LINK = 'trinity.phone';
+const QUEUE = 'trinity.phone.queue';
 const DEFAULTS: PhoneLink = {
   address: '',
   key: '',
@@ -82,7 +82,7 @@ export function saveLink(l: PhoneLink): void {
 let synced = false;
 export const isSynced = (): boolean => !onPhone() || synced;
 
-/** Prefix for Ultron API calls: '' on the PC, the PC's address on a synced phone. */
+/** Prefix for Trinity API calls: '' on the PC, the PC's address on a synced phone. */
 export const hub = (): string => (onPhone() && synced ? loadLink().address : '');
 
 /** Is the PC reachable right now? Updates hub(). On sync, uploads queued chat. */
@@ -93,8 +93,8 @@ export async function checkLink(): Promise<boolean> {
   let ok = false;
   if (safeAddress && key && !standalone) {
     try {
-      const r = await fetch(`${safeAddress}/v1/ultron/phone`, {
-        headers: { 'X-Ultron-Phone': key },
+      const r = await fetch(`${safeAddress}/v1/trinity/phone`, {
+        headers: { 'X-Trinity-Phone': key },
         signal: AbortSignal.timeout(3000),
       });
       ok = r.ok;
@@ -109,7 +109,7 @@ export async function checkLink(): Promise<boolean> {
 }
 
 // ------------------------------------------------------------- shared history
-export type HistoryEntry = { id: string; ts: number; role: 'user' | 'ultron'; text: string; from?: string };
+export type HistoryEntry = { id: string; ts: number; role: 'user' | 'trinity'; text: string; from?: string };
 
 function readQueue(): HistoryEntry[] {
   try {
@@ -121,7 +121,7 @@ function readQueue(): HistoryEntry[] {
 
 async function postHistory(entries: HistoryEntry[], headers: Record<string, string>): Promise<boolean> {
   try {
-    const r = await fetch(`${hub()}/v1/ultron/history`, {
+    const r = await fetch(`${hub()}/v1/trinity/history`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({ entries }),
@@ -144,7 +144,7 @@ export async function logTurn(user: string, reply: string): Promise<void> {
   const id = () => `${from}-${crypto.randomUUID()}`;
   const entries: HistoryEntry[] = [
     { id: id(), ts, role: 'user', text: user, from },
-    { id: id(), ts: ts + 0.001, role: 'ultron', text: reply, from },
+    { id: id(), ts: ts + 0.001, role: 'trinity', text: reply, from },
   ];
   if (isSynced() && (await postHistory(entries, authHeaders()))) return;
   if (onPhone()) localStorage.setItem(QUEUE, JSON.stringify([...readQueue(), ...entries].slice(-400)));
@@ -153,7 +153,7 @@ export async function logTurn(user: string, reply: string): Promise<void> {
 export async function fetchHistory(limit = 30): Promise<HistoryEntry[]> {
   if (!isSynced()) return readQueue().slice(-limit);
   try {
-    const r = await fetch(`${hub()}/v1/ultron/history?limit=${limit}`, { headers: authHeaders() });
+    const r = await fetch(`${hub()}/v1/trinity/history?limit=${limit}`, { headers: authHeaders() });
     return r.ok ? ((await r.json()).entries as HistoryEntry[]) : [];
   } catch {
     return [];
@@ -166,16 +166,16 @@ export async function fetchHistory(limit = 30): Promise<HistoryEntry[]> {
 
 /** Listen for one sentence. Resolves '' on silence or no match. */
 export async function listenOnce(lang: string): Promise<string> {
-  const r = await invoke<{ text?: string }>('plugin:ultronvoice|listen', { lang });
+  const r = await invoke<{ text?: string }>('plugin:trinityvoice|listen', { lang });
   return r?.text ?? '';
 }
 
 export async function speakNative(text: string, lang: string): Promise<void> {
-  await invoke('plugin:ultronvoice|speak', { text, lang });
+  await invoke('plugin:trinityvoice|speak', { text, lang });
 }
 
 export function stopNative(): void {
-  void invoke('plugin:ultronvoice|stop').catch(() => undefined);
+  void invoke('plugin:trinityvoice|stop').catch(() => undefined);
 }
 
 /** The text of a QR code in the camera's picture, or ''. Only the middle square is read. */
@@ -190,7 +190,7 @@ export async function readQr(v: HTMLVideoElement): Promise<string> {
   const px = g.getImageData(0, 0, n, n).data;
   let gray = '';
   for (let i = 0; i < px.length; i += 4) gray += String.fromCharCode((px[i] * 77 + px[i + 1] * 150 + px[i + 2] * 29) >> 8);
-  const r = await invoke<{ text?: string }>('plugin:ultronvoice|qr', { gray: btoa(gray), width: n });
+  const r = await invoke<{ text?: string }>('plugin:trinityvoice|qr', { gray: btoa(gray), width: n });
   return r?.text ?? '';
 }
 
@@ -202,7 +202,7 @@ export function cameraCommand(said: string, now: Cam): Cam | 'on' | 'off' | null
   const s = said
     .toLowerCase()
     .replace(/[^a-z ]/g, ' ')
-    .replace(/\b(ultron|please|the|my|to|mode|now)\b/g, ' ')
+    .replace(/\b(trinity|please|the|my|to|mode|now)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (/^(exit|close|stop|end|turn off) (vision|cameras?)$/.test(s)) return 'off';

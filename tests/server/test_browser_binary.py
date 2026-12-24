@@ -1,4 +1,4 @@
-from ultron.server import browser_control as bc
+from trinity.server import browser_control as bc
 
 
 def _install(tmp_path, monkeypatch, relative):

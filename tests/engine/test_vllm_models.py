@@ -8,10 +8,10 @@ import httpx
 import pytest
 import respx
 
-from ultron.core.registry import EngineRegistry
-from ultron.core.types import Message, Role
-from ultron.engine._base import EngineConnectionError
-from ultron.engine.openai_compat_engines import VLLMEngine
+from trinity.core.registry import EngineRegistry
+from trinity.core.types import Message, Role
+from trinity.engine._base import EngineConnectionError
+from trinity.engine.openai_compat_engines import VLLMEngine
 
 VLLM_HOST = "http://testhost:8000"
 NEW_MODELS = ["gpt-oss:120b", "qwen3:8b", "glm-4.7-flash", "trinity-mini"]

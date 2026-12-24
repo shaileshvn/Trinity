@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from ultron.tools.agent_tools import (
+from trinity.tools.agent_tools import (
     _SPAWNED_AGENTS,
     AgentKillTool,
     AgentListTool,

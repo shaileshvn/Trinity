@@ -1,5 +1,5 @@
 ---
-title: Ultron
+title: Trinity
 description: Personal AI, On Personal Devices
 search:
   boost: 2
@@ -10,7 +10,7 @@ hide:
 # Personal AI, On Personal Devices
 
 <p class="hero-tagline">
-Ultron is a research framework for composable, on-device AI systems.
+Trinity is a research framework for composable, on-device AI systems.
 Build personal AI that runs on your hardware. Cloud APIs are optional.
 </p>
 
@@ -28,11 +28,11 @@ Build personal AI that runs on your hardware. Cloud APIs are optional.
 
 ---
 
-## Why Ultron?
+## Why Trinity?
 
 Personal AI agents are exploding in popularity, but nearly all of them still route intelligence through cloud APIs. Your "personal" AI continues to depend on someone else's server. At the same time, our [Intelligence Per Watt](https://www.intelligence-per-watt.ai/) research showed that local language models already handle 88.7% of single-turn chat and reasoning queries, with intelligence efficiency improving 5.3× from 2023 to 2025. The models and hardware are increasingly ready. What has been missing is the software stack to make local-first personal AI practical.
 
-Ultron is that stack. It is a framework for local-first personal AI, built around three core ideas: shared primitives for building on-device agents; evaluations that treat energy, FLOPs, latency, and dollar cost as first-class constraints alongside accuracy; and a learning loop that improves models using local trace data. The goal is simple: make it possible to build personal AI agents that run locally by default, calling the cloud only when truly necessary. Ultron aims to be both a research platform and a production foundation for local AI, in the spirit of PyTorch.
+Trinity is that stack. It is a framework for local-first personal AI, built around three core ideas: shared primitives for building on-device agents; evaluations that treat energy, FLOPs, latency, and dollar cost as first-class constraints alongside accuracy; and a learning loop that improves models using local trace data. The goal is simple: make it possible to build personal AI agents that run locally by default, calling the cloud only when truly necessary. Trinity aims to be both a research platform and a production foundation for local AI, in the spirit of PyTorch.
 
 ---
 
@@ -43,8 +43,8 @@ Ultron is that stack. It is a framework for local-first personal AI, built aroun
     Run the full chat UI locally with one script:
 
     ```bash
-    git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd OpenUltron
+    git clone https://github.com/your_name/trinity.git
+    cd Trinity
     ./scripts/quickstart.sh
     ```
 
@@ -55,35 +55,35 @@ Ultron is that stack. It is a framework for local-first personal AI, built aroun
 
 === "Desktop App"
 
-    The desktop app is a native window for the Ultron UI.
+    The desktop app is a native window for the Trinity UI.
     The backend (Ollama + inference) runs on your machine — start it first, then open the app.
 
     **Step 1.** Start the backend:
 
     ```bash
-    git clone https://github.com/codeWithNitish01/OpenUltron.git
-    cd OpenUltron
+    git clone https://github.com/your_name/trinity.git
+    cd Trinity
     ./scripts/quickstart.sh
     ```
 
     **Step 2.** Download and open the desktop app:
 
-    [Download for macOS](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_universal.dmg){ .md-button .md-button--primary }
+    [Download for macOS](https://github.com/your_name/trinity/releases/latest/download/Trinity_universal.dmg){ .md-button .md-button--primary }
 
-    Also available for [Windows](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_x64-setup.exe), [Linux (DEB)](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_amd64.deb), and [Linux (RPM)](https://github.com/codeWithNitish01/OpenUltron/releases/latest/download/Ultron_x86_64.rpm). See the [Downloads](downloads.md) page for details.
+    Also available for [Windows](https://github.com/your_name/trinity/releases/latest/download/Trinity_x64-setup.exe), [Linux (DEB)](https://github.com/your_name/trinity/releases/latest/download/Trinity_amd64.deb), and [Linux (RPM)](https://github.com/your_name/trinity/releases/latest/download/Trinity_x86_64.rpm). See the [Downloads](downloads.md) page for details.
 
     The app connects to `http://localhost:8000` automatically.
 
     !!! warning "macOS first launch"
 
-        Run `xattr -cr /Applications/Ultron.app` if the app shows as "damaged".
+        Run `xattr -cr /Applications/Trinity.app` if the app shows as "damaged".
 
 === "Python SDK"
 
     ```python
-    from ultron import Ultron
+    from trinity import Trinity
 
-    j = Ultron()                              # auto-detect engine
+    j = Trinity()                              # auto-detect engine
     response = j.ask("Explain quicksort.")
     print(response)
     ```
@@ -103,23 +103,23 @@ Ultron is that stack. It is a framework for local-first personal AI, built aroun
 === "CLI"
 
     ```bash
-    ultron ask "What is the capital of France?"
+    trinity ask "What is the capital of France?"
 
-    ultron ask --agent orchestrator --tools calculator "What is 137 * 42?"
+    trinity ask --agent orchestrator --tools calculator "What is 137 * 42?"
 
-    ultron serve --port 8000
+    trinity serve --port 8000
 
-    ultron memory index ./docs/
-    ultron memory search "configuration options"
+    trinity memory index ./docs/
+    trinity memory search "configuration options"
     ```
 
 ---
 
 ## Five Primitives for Personal AI
 
-Ultron is built around five composable layers. Each has a clean interface and can be swapped independently.
+Trinity is built around five composable layers. Each has a clean interface and can be swapped independently.
 
-1. **Intelligence** — Pick a model, or let Ultron pick one for your hardware. Manages the full catalog of local models across providers.
+1. **Intelligence** — Pick a model, or let Trinity pick one for your hardware. Manages the full catalog of local models across providers.
 2. **Engine** — The inference runtime: [Ollama](https://ollama.com), [vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang), [llama.cpp](https://github.com/ggerganov/llama.cpp), cloud APIs, and more. Auto-detects your hardware and recommends the best fit.
 3. **Agents** — Multi-step reasoning with tool use. Eight built-in agent types from simple chat to orchestrated workflows.
 4. **Tools & Memory** — Web search, calculator, file I/O, code interpreter, retrieval, persistent local state, and any external MCP server.
@@ -159,7 +159,7 @@ Ultron is built around five composable layers. Each has a clean interface and ca
 
     ---
 
-    `ultron serve` starts a FastAPI server with SSE streaming. Drop-in replacement for OpenAI clients.
+    `trinity serve` starts a FastAPI server with SSE streaming. Drop-in replacement for OpenAI clients.
 
 -   **Energy & Cost Tracking**
 
@@ -179,7 +179,7 @@ Ultron is built around five composable layers. Each has a clean interface and ca
 
     ---
 
-    Install Ultron, configure your first engine, and run your first query.
+    Install Trinity, configure your first engine, and run your first query.
 
 -   **[User Guide](user-guide/cli.md)**
 
@@ -193,7 +193,7 @@ Ultron is built around five composable layers. Each has a clean interface and ca
 
     Five-primitive design, registry pattern, query flow, and cross-cutting learning.
 
--   **[API Reference](api-reference/ultron/index.md)**
+-   **[API Reference](api-reference/trinity/index.md)**
 
     ---
 
@@ -215,15 +215,15 @@ Ultron is built around five composable layers. Each has a clean interface and ca
 
 ## Research
 
-OpenJarvis is part of [Intelligence Per Watt](https://www.intelligence-per-watt.ai/), a research initiative studying the efficiency of on-device AI systems. Developed at [Hazy Research](https://hazyresearch.stanford.edu/) and the [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/) at [Stanford SAIL](https://ai.stanford.edu/).
+Trinity is part of [Intelligence Per Watt](https://www.intelligence-per-watt.ai/), a research initiative studying the efficiency of on-device AI systems. Developed at [Hazy Research](https://hazyresearch.stanford.edu/) and the [Scaling Intelligence Lab](https://scalingintelligence.stanford.edu/) at [Stanford SAIL](https://ai.stanford.edu/).
 
-Read the [blog post](https://openjarvis.stanford.edu/) for the full research motivation, architecture details, and experimental results.
+Read the [blog post](https://trinity.invalid/) for the full research motivation, architecture details, and experimental results.
 
 ## Citation
 
 ```bibtex
-@misc{saadfalcon2026openjarvispersonalaipersonal,
-      title={OpenJarvis: Personal AI, On Personal Devices}, 
+@misc{saadfalcon2026trinitypersonalaipersonal,
+      title={Trinity: Personal AI, On Personal Devices}, 
       author={Jon Saad-Falcon and Avanika Narayan and Robby Manihani and Tanvir Bhathal and Herumb Shandilya and Hakki Orhun Akengin and Gabriel Bo and Andrew Park and Matthew Hart and Caia Costello and Chuan Li and Christopher Ré and Azalia Mirhoseini},
       year={2026},
       eprint={2605.17172},

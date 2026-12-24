@@ -6,7 +6,7 @@ from typing import Optional
 
 import pytest
 
-from ultron.channels._stubs import (
+from trinity.channels._stubs import (
     BaseChannel,
     ChannelMessage,
     ChannelStatus,

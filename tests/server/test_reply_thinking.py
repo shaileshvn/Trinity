@@ -9,8 +9,8 @@ pytest.importorskip("fastapi")
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from ultron.server import assistant_tools  # noqa: E402
-from ultron.server import ultron_brain as b  # noqa: E402
+from trinity.server import assistant_tools  # noqa: E402
+from trinity.server import trinity_brain as b  # noqa: E402
 
 MSGS = [{"role": "user", "content": "What's the capital of France?"}]
 
@@ -80,9 +80,9 @@ def test_both_reply_routes_drop_it(brain, monkeypatch, pieces):
     assert "think" not in "".join(brain.reply_stream("t", MSGS))
 
     app = FastAPI()
-    app.include_router(brain.ultron_router)
+    app.include_router(brain.trinity_router)
     res = TestClient(app, base_url="http://127.0.0.1").post(
-        "/v1/ultron/reply/stream", json={"messages": MSGS}
+        "/v1/trinity/reply/stream", json={"messages": MSGS}
     )
     assert res.text.strip().endswith("Paris is the capital.")
     assert "think" not in res.text

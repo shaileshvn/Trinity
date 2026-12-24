@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
 # build-extension.sh — build the Rust maturin extension into the venv.
 #
-# State files under $OPENJARVIS_HOME/.state/:
+# State files under $TRINITY_HOME/.state/:
 #   extension-built   — atomic marker written on success
 #   extension-failed  — written on failure with stderr tail
 #   extension-build.log — captured stderr/stdout
 
 set -euo pipefail
 
-OPENJARVIS_HOME="${OPENJARVIS_HOME:-$HOME/.openjarvis}"
+TRINITY_HOME="${TRINITY_HOME:-$HOME/.trinity}"
 # Self-heal PATH for cargo and uv: install-rust.sh installs to ~/.cargo/bin
 # and install.sh installs uv to ~/.local/bin, but neither export propagates
 # to subsequent subprocess invocations.
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-SRC_DIR="$OPENJARVIS_HOME/src"
-# The venv the runtime actually uses. ultron-wrapper.sh execs
-# "$OPENJARVIS_HOME/.venv/bin/ultron", so this — not a venv that `uv run`
+SRC_DIR="$TRINITY_HOME/src"
+# The venv the runtime actually uses. trinity-wrapper.sh execs
+# "$TRINITY_HOME/.venv/bin/trinity", so this — not a venv that `uv run`
 # happens to resolve from the cwd — is where the extension has to land.
-VENV_DIR="$OPENJARVIS_HOME/.venv"
-STATE_DIR="$OPENJARVIS_HOME/.state"
+VENV_DIR="$TRINITY_HOME/.venv"
+STATE_DIR="$TRINITY_HOME/.state"
 LOG="$STATE_DIR/extension-build.log"
 BUILT="$STATE_DIR/extension-built"
 FAILED="$STATE_DIR/extension-failed"
-MANIFEST="$SRC_DIR/rust/crates/ultron-python/Cargo.toml"
+MANIFEST="$SRC_DIR/rust/crates/trinity-python/Cargo.toml"
 
 mkdir -p "$STATE_DIR"
 
@@ -49,12 +49,12 @@ if VIRTUAL_ENV="$VENV_DIR" uvx maturin develop --uv -m "$MANIFEST" >>"$LOG" 2>&1
     # into a different venv than the one that runs the server, which leaves
     # memory silently broken at runtime (#502). Only the import check below
     # proves the serving venv can load it.
-    if "$VENV_DIR/bin/python" -c "import openjarvis_rust" >>"$LOG" 2>&1; then
+    if "$VENV_DIR/bin/python" -c "import trinity_rust" >>"$LOG" 2>&1; then
         :
     else
         rc=$?
         {
-            echo "build-extension.sh: maturin succeeded but 'import openjarvis_rust'"
+            echo "build-extension.sh: maturin succeeded but 'import trinity_rust'"
             echo "failed in the serving venv ($VENV_DIR) — the extension was"
             echo "not installed where the server runs. (exit=$rc)"
             tail -n 50 "$LOG" 2>/dev/null || true

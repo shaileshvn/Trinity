@@ -6,15 +6,15 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from tests.agents.fake_engine import FakeEngine
-from ultron.agents.executor import AgentExecutor
-from ultron.agents.manager import AgentManager
-from ultron.agents.scheduler import AgentScheduler
-from ultron.core.events import EventBus
+from trinity.agents.executor import AgentExecutor
+from trinity.agents.manager import AgentManager
+from trinity.agents.scheduler import AgentScheduler
+from trinity.core.events import EventBus
 
 
 @dataclass(slots=True)
 class FakeSystem:
-    """Lightweight stand-in for UltronSystem — just engine + model."""
+    """Lightweight stand-in for TrinitySystem — just engine + model."""
 
     engine: FakeEngine
     model: str = "fake-model"

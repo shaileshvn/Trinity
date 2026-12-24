@@ -79,8 +79,8 @@ jobs:
           PYO3_CROSS_PYTHON_IMPLEMENTATION: CPython
         run: |
           uv sync --locked --extra dev --extra desktop --extra inference-cloud --extra inference-google --group desktop-native
-          uv run python -c "import sysconfig, openjarvis_rust; assert sysconfig.get_platform() == 'win-amd64'; print('x64 backend and Rust extension import OK')"
-          uv run ultron --version
+          uv run python -c "import sysconfig, trinity_rust; assert sysconfig.get_platform() == 'win-amd64'; print('x64 backend and Rust extension import OK')"
+          uv run trinity --version
           uv run pytest tests/hardware/test_hardware_profiles.py tests/core/test_utils.py -q
 
       - name: Download ARM64 Ollama and stage test bundle
@@ -106,7 +106,7 @@ jobs:
         shell: bash
         run: |
           node frontend/src-tauri/scripts/verify-arm64-pe.mjs \
-            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/openjarvis-desktop.exe \
+            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/trinity-desktop.exe \
             frontend/src-tauri/binaries/ollama-aarch64-pc-windows-msvc.exe \
             frontend/src-tauri/binaries/ollama-runtime-aarch64-pc-windows-msvc/lib/ollama/llama-server.exe
           frontend/src-tauri/binaries/ollama-aarch64-pc-windows-msvc.exe --version
@@ -619,7 +619,7 @@ jobs:
         shell: bash
         run: |
           node frontend/src-tauri/scripts/verify-arm64-pe.mjs \
-            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/openjarvis-desktop.exe \
+            frontend/src-tauri/target/aarch64-pc-windows-msvc/release/trinity-desktop.exe \
             frontend/src-tauri/binaries/ollama-aarch64-pc-windows-msvc.exe \
             frontend/src-tauri/binaries/ollama-runtime-aarch64-pc-windows-msvc/lib/ollama/llama-server.exe
 
@@ -698,12 +698,12 @@ jobs:
             gh release upload "$STABLE_TAG" "$DOWNLOAD_DIR/$alias" \
               --repo "$GITHUB_REPOSITORY" --clobber
           done <<EOF
-          Ultron_${VERSION}_universal.dmg Ultron_universal.dmg
-          Ultron_${VERSION}_x64-setup.exe Ultron_x64-setup.exe
-          Ultron_${VERSION}_arm64-setup.exe Ultron_arm64-setup.exe
-          Ultron_${VERSION}_amd64.deb Ultron_amd64.deb
-          Ultron-${VERSION}-1.x86_64.rpm Ultron_x86_64.rpm
-          Ultron_${VERSION}_amd64.AppImage Ultron_amd64.AppImage
+          Trinity_${VERSION}_universal.dmg Trinity_universal.dmg
+          Trinity_${VERSION}_x64-setup.exe Trinity_x64-setup.exe
+          Trinity_${VERSION}_arm64-setup.exe Trinity_arm64-setup.exe
+          Trinity_${VERSION}_amd64.deb Trinity_amd64.deb
+          Trinity-${VERSION}-1.x86_64.rpm Trinity_x86_64.rpm
+          Trinity_${VERSION}_amd64.AppImage Trinity_amd64.AppImage
           EOF
 
       - name: Publish verified stable release

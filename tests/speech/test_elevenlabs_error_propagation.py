@@ -11,8 +11,8 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
-from ultron.speech import elevenlabs_tts
-from ultron.speech.elevenlabs_tts import ElevenLabsTTSBackend
+from trinity.speech import elevenlabs_tts
+from trinity.speech.elevenlabs_tts import ElevenLabsTTSBackend
 
 _KEY = "sk_review_" + "credential_sentinel_" * 3
 
@@ -21,14 +21,14 @@ _KEY = "sk_review_" + "credential_sentinel_" * 3
 def test_tool_events_and_persisted_trace_keep_credentials_private(
     monkeypatch, tmp_path, caplog, error_type
 ):
-    from ultron.agents._stubs import AgentResult
-    from ultron.core.events import EventBus, EventType
-    from ultron.core.registry import TTSRegistry
-    from ultron.core.types import StepType, ToolCall
-    from ultron.tools._stubs import ToolExecutor
-    from ultron.tools.text_to_speech import TextToSpeechTool
-    from ultron.traces.collector import TraceCollector
-    from ultron.traces.store import TraceStore
+    from trinity.agents._stubs import AgentResult
+    from trinity.core.events import EventBus, EventType
+    from trinity.core.registry import TTSRegistry
+    from trinity.core.types import StepType, ToolCall
+    from trinity.tools._stubs import ToolExecutor
+    from trinity.tools.text_to_speech import TextToSpeechTool
+    from trinity.traces.collector import TraceCollector
+    from trinity.traces.store import TraceStore
 
     monkeypatch.setenv("ELEVENLABS_API_KEY", _KEY)
     TTSRegistry.register_value("elevenlabs", ElevenLabsTTSBackend)

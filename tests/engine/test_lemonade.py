@@ -10,10 +10,10 @@ import httpx
 import pytest
 import respx
 
-from ultron.core.registry import EngineRegistry
-from ultron.core.types import Message, Role
-from ultron.engine._base import EngineConnectionError
-from ultron.engine.openai_compat_engines import LemonadeEngine
+from trinity.core.registry import EngineRegistry
+from trinity.core.types import Message, Role
+from trinity.engine._base import EngineConnectionError
+from trinity.engine.openai_compat_engines import LemonadeEngine
 
 
 @pytest.fixture()

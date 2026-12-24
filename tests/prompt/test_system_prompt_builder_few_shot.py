@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultron.prompt.builder import SystemPromptBuilder
+from trinity.prompt.builder import SystemPromptBuilder
 
 
 class TestSystemPromptBuilderFewShot:

@@ -1,11 +1,11 @@
-"""Tests for resolve_json_or_file in ultron.core.config."""
+"""Tests for resolve_json_or_file in trinity.core.config."""
 
 import json
 from pathlib import Path
 
 import pytest
 
-from ultron.core.config import load_config, resolve_json_or_file
+from trinity.core.config import load_config, resolve_json_or_file
 
 
 class TestResolveJsonOrFile:

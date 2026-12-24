@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import ToolResult
-from ultron.mcp.protocol import (
+from trinity.core.events import EventBus, EventType
+from trinity.core.types import ToolResult
+from trinity.mcp.protocol import (
     INVALID_PARAMS,
     METHOD_NOT_FOUND,
     MCPRequest,
 )
-from ultron.mcp.server import MCPServer
-from ultron.tools._stubs import BaseTool, ToolSpec
-from ultron.tools.calculator import CalculatorTool
-from ultron.tools.think import ThinkTool
+from trinity.mcp.server import MCPServer
+from trinity.tools._stubs import BaseTool, ToolSpec
+from trinity.tools.calculator import CalculatorTool
+from trinity.tools.think import ThinkTool
 
 
 class _ProbeTool(BaseTool):
@@ -141,7 +141,7 @@ class TestMCPServer:
         assert "protocolVersion" in result
         assert "capabilities" in result
         assert "serverInfo" in result
-        assert result["serverInfo"]["name"] == "openjarvis"
+        assert result["serverInfo"]["name"] == "trinity"
 
     def test_initialize_capabilities(self, server):
         req = MCPRequest(method="initialize", id=1)

@@ -8,27 +8,27 @@ description: End-to-end tutorial — install skills, use them with an agent, dis
 This tutorial walks through the complete skills lifecycle: installing skills from public sources, using them with a local agent, discovering patterns from trace history, and optimizing skill descriptions with DSPy. By the end you will have a working skills setup that improves over time.
 
 !!! note "Before you begin"
-    This tutorial assumes Ultron is installed with Ollama running and a model available (e.g., `qwen3.5:9b`). If you have not completed setup yet, start with the [Quick Start guide](../getting-started/quickstart.md).
+    This tutorial assumes Trinity is installed with Ollama running and a model available (e.g., `qwen3.5:9b`). If you have not completed setup yet, start with the [Quick Start guide](../getting-started/quickstart.md).
 
 ## Step 1: Install Skills from Hermes Agent
 
-Ultron can import skills from the [Hermes Agent](https://github.com/NousResearch/hermes-agent) skill library maintained by NousResearch. Let's install a few useful ones.
+Trinity can import skills from the [Hermes Agent](https://github.com/NousResearch/hermes-agent) skill library maintained by NousResearch. Let's install a few useful ones.
 
 ```bash
 # Install individual skills
-ultron skill install hermes:llm-wiki
-ultron skill install hermes:arxiv
+trinity skill install hermes:llm-wiki
+trinity skill install hermes:arxiv
 
 # Or bulk install an entire category
-ultron skill sync hermes --category research
+trinity skill sync hermes --category research
 ```
 
-The first install clones the Hermes repo to `~/.openjarvis/skill-cache/hermes/` (one-time, ~5s). Subsequent installs reuse the cache.
+The first install clones the Hermes repo to `~/.trinity/skill-cache/hermes/` (one-time, ~5s). Subsequent installs reuse the cache.
 
 Verify what's installed:
 
 ```bash
-ultron skill list
+trinity skill list
 ```
 
 You should see a table with each skill's name, description, version, and tags.
@@ -38,7 +38,7 @@ You should see a table with each skill's name, description, version, and tags.
 Let's look at what the `llm-wiki` skill contains:
 
 ```bash
-ultron skill info llm-wiki
+trinity skill info llm-wiki
 ```
 
 This shows the skill's metadata — author, description, tags, capabilities, whether it has structured steps or markdown instructions, and its invocation flags.
@@ -46,13 +46,13 @@ This shows the skill's metadata — author, description, tags, capabilities, whe
 You can also inspect the raw SKILL.md:
 
 ```bash
-cat ~/.openjarvis/skills/hermes/llm-wiki/SKILL.md | head -40
+cat ~/.trinity/skills/hermes/llm-wiki/SKILL.md | head -40
 ```
 
 The `.source` file records provenance:
 
 ```bash
-cat ~/.openjarvis/skills/hermes/llm-wiki/.source
+cat ~/.trinity/skills/hermes/llm-wiki/.source
 ```
 
 This shows the source (`hermes:llm-wiki`), the git commit it was imported from, which tool names were translated (e.g., `Edit→file_edit`), and the install timestamp.
@@ -62,7 +62,7 @@ This shows the source (`hermes:llm-wiki`), the git commit it was imported from, 
 Now let's ask the agent a question that should trigger skill usage:
 
 ```bash
-ultron ask --agent orchestrator "Use the llm-wiki skill to explain how model entries should be organized" \
+trinity ask --agent orchestrator "Use the llm-wiki skill to explain how model entries should be organized" \
   --engine ollama --model qwen3.5:9b
 ```
 
@@ -75,7 +75,7 @@ The agent will:
 Try the other installed skill too:
 
 ```bash
-ultron ask --agent orchestrator "Use the arxiv skill to outline how you would research transformer efficiency" \
+trinity ask --agent orchestrator "Use the arxiv skill to outline how you would research transformer efficiency" \
   --engine ollama --model qwen3.5:9b
 ```
 
@@ -86,19 +86,19 @@ The `simple` agent intentionally cannot call tools. Use `orchestrator` or anothe
 Create a new skill directory:
 
 ```bash
-mkdir -p ~/.openjarvis/skills/my-reviewer
+mkdir -p ~/.trinity/skills/my-reviewer
 ```
 
 Write a SKILL.md:
 
 ```bash
-cat > ~/.openjarvis/skills/my-reviewer/SKILL.md << 'EOF'
+cat > ~/.trinity/skills/my-reviewer/SKILL.md << 'EOF'
 ---
 name: my-reviewer
 description: Review code changes with a security-first approach
 license: MIT
 metadata:
-  openjarvis:
+  trinity:
     version: "0.1.0"
     author: me
     tags: [coding, review, security]
@@ -118,13 +118,13 @@ EOF
 Verify it's discovered:
 
 ```bash
-ultron skill list
+trinity skill list
 ```
 
 You should see `my-reviewer` in the table. Try it:
 
 ```bash
-ultron ask --agent orchestrator "Use the my-reviewer skill to review this function: def login(user, pwd): return db.query(f'SELECT * FROM users WHERE name={user} AND pass={pwd}')" \
+trinity ask --agent orchestrator "Use the my-reviewer skill to review this function: def login(user, pwd): return db.query(f'SELECT * FROM users WHERE name={user} AND pass={pwd}')" \
   --engine ollama --model qwen3.5:9b
 ```
 
@@ -136,18 +136,18 @@ For the learning loop to work, we need traces. Run several queries that use skil
 
 ```bash
 # Tracing is disabled in the generated config until you opt in
-ultron config set traces.enabled true
+trinity config set traces.enabled true
 
 # Generate a few traces
-ultron ask --agent orchestrator "Use llm-wiki to describe a model entry"
-ultron ask --agent orchestrator "Use my-reviewer to review: def add(a,b): return a+b"
-ultron ask --agent orchestrator "Use llm-wiki to describe an evaluation entry"
-ultron ask --agent orchestrator "Use my-reviewer to review: lambda x: x**2"
-ultron ask --agent orchestrator "Use llm-wiki to describe a dataset entry"
-ultron ask --agent orchestrator "Use my-reviewer to review: def square(x): return x*x"
+trinity ask --agent orchestrator "Use llm-wiki to describe a model entry"
+trinity ask --agent orchestrator "Use my-reviewer to review: def add(a,b): return a+b"
+trinity ask --agent orchestrator "Use llm-wiki to describe an evaluation entry"
+trinity ask --agent orchestrator "Use my-reviewer to review: lambda x: x**2"
+trinity ask --agent orchestrator "Use llm-wiki to describe a dataset entry"
+trinity ask --agent orchestrator "Use my-reviewer to review: def square(x): return x*x"
 ```
 
-Each query produces one trace in `~/.openjarvis/traces.db`. An invoked skill's tool-call step includes the `skill`, `skill_source`, and `skill_kind` metadata tags.
+Each query produces one trace in `~/.trinity/traces.db`. An invoked skill's tool-call step includes the `skill`, `skill_source`, and `skill_kind` metadata tags.
 
 ## Step 6: Discover Patterns from Traces
 
@@ -155,13 +155,13 @@ Mine the trace store for recurring tool sequences:
 
 ```bash
 # Preview without writing
-ultron skill discover --dry-run --min-frequency 2 --min-outcome 0
+trinity skill discover --dry-run --min-frequency 2 --min-outcome 0
 
 # Write discovered patterns as skill manifests
-ultron skill discover --min-frequency 2 --min-outcome 0
+trinity skill discover --min-frequency 2 --min-outcome 0
 ```
 
-Discovered skills land in `~/.openjarvis/skills/discovered/` and automatically appear in `ultron skill list` on the next session.
+Discovered skills land in `~/.trinity/skills/discovered/` and automatically appear in `trinity skill list` on the next session.
 
 Discovery requires recurring sequences of at least two tool calls. `--min-outcome 0` includes new traces that have not yet been scored.
 
@@ -171,19 +171,19 @@ Once you have enough traces (at least 3-5 per skill), run the optimizer:
 
 ```bash
 # Preview what would be optimized
-ultron optimize skills --dry-run --min-traces 3
+trinity optimize skills --dry-run --min-traces 3
 
 # Run DSPy optimization
-ultron optimize skills --policy dspy --min-traces 3
+trinity optimize skills --policy dspy --min-traces 3
 ```
 
-This produces overlay files at `~/.openjarvis/learning/skills/<skill-name>/optimized.toml` with improved descriptions and few-shot examples extracted from your best traces.
+This produces overlay files at `~/.trinity/learning/skills/<skill-name>/optimized.toml` with improved descriptions and few-shot examples extracted from your best traces.
 
 Inspect what was produced:
 
 ```bash
-ultron skill show-overlay llm-wiki
-ultron skill show-overlay my-reviewer
+trinity skill show-overlay llm-wiki
+trinity skill show-overlay my-reviewer
 ```
 
 The next time you run a query, the agent sees the optimized descriptions and few-shot examples in its system prompt.
@@ -194,14 +194,14 @@ Run a quick benchmark to see if skills + optimization actually help:
 
 ```bash
 # Smoke test: 4 conditions × 1 seed × 5 tasks
-ultron bench skills --max-samples 5 --seeds 42
+trinity bench skills --max-samples 5 --seeds 42
 ```
 
 This runs the PinchBench benchmark in four conditions (no skills, skills on, DSPy-optimized, GEPA-optimized) and produces a markdown report at `docs/superpowers/results/`.
 
 ## Step 9: Configure Auto-Import and Auto-Optimization
 
-For a hands-off experience, add this to `~/.openjarvis/config.toml`:
+For a hands-off experience, add this to `~/.trinity/config.toml`:
 
 ```toml
 [skills]
@@ -225,13 +225,13 @@ Now skills are automatically synced from Hermes on session start, and the optimi
 
 | Concept | What you did |
 |---------|-------------|
-| **Installing skills** | `ultron skill install hermes:arxiv` — imported from public sources |
-| **Using skills** | `ultron ask --agent orchestrator "Use the llm-wiki skill..."` — a tool-capable agent invokes skills |
+| **Installing skills** | `trinity skill install hermes:arxiv` — imported from public sources |
+| **Using skills** | `trinity ask --agent orchestrator "Use the llm-wiki skill..."` — a tool-capable agent invokes skills |
 | **Creating skills** | Wrote a `SKILL.md` with YAML frontmatter and markdown instructions |
 | **Generating traces** | Enabled tracing and ran skill-using queries to populate the trace store |
-| **Discovering patterns** | `ultron skill discover` — mined traces for recurring tool sequences |
-| **Optimizing skills** | `ultron optimize skills --policy dspy` — improved descriptions + few-shot examples |
-| **Benchmarking** | `ultron bench skills` — measured the impact across 4 conditions |
+| **Discovering patterns** | `trinity skill discover` — mined traces for recurring tool sequences |
+| **Optimizing skills** | `trinity optimize skills --policy dspy` — improved descriptions + few-shot examples |
+| **Benchmarking** | `trinity bench skills` — measured the impact across 4 conditions |
 | **Auto configuration** | Added `[skills]` and `[learning.skills]` config sections |
 
 ## Next Steps

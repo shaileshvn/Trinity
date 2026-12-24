@@ -3,7 +3,7 @@ import { cameraCommand, isBlack, shownLook, withImage } from './phone';
 
 describe('cameraCommand', () => {
   it.each([
-    ['Ultron, open the front camera.', 'front'],
+    ['Trinity, open the front camera.', 'front'],
     ['switch to the rear camera', 'back'],
     ['use both cameras', 'both'],
     ['vision mode', 'on'],

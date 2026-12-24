@@ -62,21 +62,21 @@ export function PhoneLinkSettings(p: {
   };
   return (
     <fieldset>
-      <legend>How Ultron runs</legend>
-      <div className="ph-tabs pl-mode" role="group" aria-label="How Ultron runs">
+      <legend>How Trinity runs</legend>
+      <div className="ph-tabs pl-mode" role="group" aria-label="How Trinity runs">
         <button aria-pressed={link.standalone} onClick={() => p.onSave({ ...link, standalone: true })}>Standalone</button>
         <button aria-pressed={!link.standalone} onClick={() => p.onSave({ ...link, standalone: false })}>Linked to my PC</button>
       </div>
       {link.standalone ? (
-        <p className="jv-hint">Ultron runs on this phone alone.</p>
+        <p className="jv-hint">Trinity runs on this phone alone.</p>
       ) : (
         <>
           <p className="jv-hint" role="status">
             {p.linked
               ? `Linked to ${link.address.replace('https://', '')}. Same brain, tools and chat as your PC.`
               : paired
-                ? 'Your PC isn’t answering, so Ultron runs on this phone until it does.'
-                : 'On your PC, open Ultron, then Settings, Phone, Pair my phone. Scan the code it shows.'}
+                ? 'Your PC isn’t answering, so Trinity runs on this phone until it does.'
+                : 'On your PC, open Trinity, then Settings, Phone, Pair my phone. Scan the code it shows.'}
           </p>
           <button className="jv-reset jv-go" onClick={p.onScan}>
             <ScanLine size={18} aria-hidden /> {paired ? 'Scan a new code' : 'Scan the QR code'}
@@ -100,9 +100,9 @@ export function PhoneLinkSettings(p: {
       <p className="jv-hint">
         {clouds.length
           ? `Without the PC: ${clouds.join(', ')}${hasPcKeys ? ' (keys copied from your PC)' : ''}.`
-          : 'Without the PC, Ultron needs a free AI key or Gemma on this phone.'}
+          : 'Without the PC, Trinity needs a free AI key or Gemma on this phone.'}
       </p>
-      <button className="jv-reset jv-go" onClick={p.onSetup}><Sparkles size={18} aria-hidden /> Set up Ultron’s brain</button>
+      <button className="jv-reset jv-go" onClick={p.onSetup}><Sparkles size={18} aria-hidden /> Set up Trinity’s brain</button>
       <details>
         <summary>Use another AI (advanced)</summary>
         <label>
@@ -118,7 +118,7 @@ export function PhoneLinkSettings(p: {
           <input {...field('cloudBase')} autoCapitalize="none" />
         </label>
         <button className="jv-reset" onClick={() => p.onSave(link)}>Save</button>
-        <p className="jv-hint">Your key stays on this phone and goes only to this address. It may cost you, so it stays off until you switch it on: Set up Ultron’s brain, AI key.</p>
+        <p className="jv-hint">Your key stays on this phone and goes only to this address. It may cost you, so it stays off until you switch it on: Set up Trinity’s brain, AI key.</p>
       </details>
     </fieldset>
   );
@@ -148,12 +148,12 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
           if (text) {
             const l = readLinkCode(text);
             if (l) return setFound(l);
-            setNote('That isn’t an Ultron code. On your PC: Settings, Phone, Pair my phone.');
+            setNote('That isn’t a Trinity code. On your PC: Settings, Phone, Pair my phone.');
           }
           await new Promise((r) => setTimeout(r, 250));
         }
       } catch (e) {
-        if (!dead) setNote((e as Error).name === 'NotAllowedError' ? 'Ultron needs the camera. Allow it in Android Settings, Apps, Ultron, Permissions.' : 'The scanner didn’t start. Choose “Type it in instead”.');
+        if (!dead) setNote((e as Error).name === 'NotAllowedError' ? 'Trinity needs the camera. Allow it in Android Settings, Apps, Trinity, Permissions.' : 'The scanner didn’t start. Choose “Type it in instead”.');
       }
     })();
     return () => {
@@ -174,7 +174,7 @@ export function PhoneScan({ onLink, onExit }: { onLink: (l: { address: string; k
         <section className="pl-ask" role="alertdialog" aria-label="Link this phone?">
           <h3>Link to this PC?</h3>
           <p>{found.address.replace('https://', '')}</p>
-          <p>Ultron will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.</p>
+          <p>Trinity will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.</p>
           <button className="jv-reset jv-go" onClick={() => onLink(found)}>Yes, link it</button>
           <button className="jv-reset" onClick={onExit}>No</button>
         </section>

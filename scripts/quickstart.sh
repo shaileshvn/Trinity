@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ── Ultron Quickstart ─────────────────────────────────────────────
+# ── Trinity Quickstart ─────────────────────────────────────────────
 # One-command setup: installs deps, starts Ollama + model, launches
 # the backend API server and frontend, then opens the browser.
 #
 # Usage:
-#   git clone https://github.com/codeWithNitish01/OpenUltron.git
-#   cd OpenUltron
+#   git clone https://github.com/your_name/trinity.git
+#   cd Trinity
 #   ./scripts/quickstart.sh
 # ──────────────────────────────────────────────────────────────────────
 
@@ -44,7 +44,7 @@ cd "$REPO_ROOT"
 
 echo -e "${BOLD}"
 echo "  ┌──────────────────────────────────┐"
-echo "  │       Ultron Quickstart      │"
+echo "  │       Trinity Quickstart      │"
 echo "  └──────────────────────────────────┘"
 echo -e "${NC}"
 
@@ -157,7 +157,7 @@ fi
 
 # ── 2b. Check / install Rust ────────────────────────────────────────
 # The Rust extension (step 7b) is mandatory: memory/storage backends fail
-# without the compiled openjarvis_rust module.
+# without the compiled trinity_rust module.
 info "Checking Rust toolchain..."
 if rust_toolchain_ready; then
   ok "$RUST_VERSION"
@@ -253,7 +253,7 @@ else
 fi
 
 # ── 6. Pull a starter model ─────────────────────────────────────────
-MODEL="${OPENJARVIS_MODEL:-qwen3:0.6b}"
+MODEL="${TRINITY_MODEL:-qwen3:0.6b}"
 info "Ensuring model '$MODEL' is available..."
 if ollama list 2>/dev/null | grep -q "$MODEL"; then
   ok "Model '$MODEL' already pulled"
@@ -271,8 +271,8 @@ ok "Python dependencies installed"
 
 # ── 7b. Build Rust extension ──────────────────────────────────────
 info "Building Rust extension..."
-(cd rust && uv run maturin develop -m crates/ultron-python/Cargo.toml --quiet 2>/dev/null \
-  || uv run maturin develop -m crates/ultron-python/Cargo.toml)
+(cd rust && uv run maturin develop -m crates/trinity-python/Cargo.toml --quiet 2>/dev/null \
+  || uv run maturin develop -m crates/trinity-python/Cargo.toml)
 ok "Rust extension built"
 
 # ── 8. Install frontend dependencies ────────────────────────────────
@@ -283,15 +283,15 @@ ok "Frontend dependencies installed"
 # ── 9. Start backend ────────────────────────────────────────────────
 info "Starting backend API server on port 8000..."
 if curl -sf http://localhost:8000/health &>/dev/null; then
-  fail "An Ultron server is already running on port 8000. Stop it before re-running quickstart so updated environment variables are applied."
+  fail "A Trinity server is already running on port 8000. Stop it before re-running quickstart so updated environment variables are applied."
 fi
-uv run ultron serve --port 8000 &>/dev/null &
+uv run trinity serve --port 8000 &>/dev/null &
 BACKEND_PID=$!
 CLEANUP_PIDS+=("$BACKEND_PID")
 sleep 3
 
 if ! kill -0 "$BACKEND_PID" 2>/dev/null; then
-  fail "Backend exited during startup. Run 'uv run ultron serve --port 8000' to see the error."
+  fail "Backend exited during startup. Run 'uv run trinity serve --port 8000' to see the error."
 elif curl -sf http://localhost:8000/health &>/dev/null; then
   ok "Backend running at http://localhost:8000"
 else
@@ -316,7 +316,7 @@ case "$(uname -s)" in
 esac
 
 echo ""
-echo -e "${GREEN}${BOLD}  Ultron is running!${NC}"
+echo -e "${GREEN}${BOLD}  Trinity is running!${NC}"
 echo ""
 echo "  Chat UI:  http://localhost:5173"
 echo "  API:      http://localhost:8000"

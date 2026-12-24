@@ -6,10 +6,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.agents._stubs import AgentContext, AgentResult
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import AgentRegistry, RouterPolicyRegistry, ToolRegistry
-from ultron.core.types import (
+from trinity.agents._stubs import AgentContext, AgentResult
+from trinity.core.events import EventBus, EventType
+from trinity.core.registry import AgentRegistry, RouterPolicyRegistry, ToolRegistry
+from trinity.core.types import (
     Conversation,
     Message,
     Role,
@@ -23,8 +23,8 @@ from ultron.core.types import (
 
 
 def _register_agents():
-    from ultron.agents.orchestrator import OrchestratorAgent
-    from ultron.agents.simple import SimpleAgent
+    from trinity.agents.orchestrator import OrchestratorAgent
+    from trinity.agents.simple import SimpleAgent
 
     if not AgentRegistry.contains("simple"):
         AgentRegistry.register_value("simple", SimpleAgent)
@@ -33,8 +33,8 @@ def _register_agents():
 
 
 def _register_tools():
-    from ultron.tools.calculator import CalculatorTool
-    from ultron.tools.think import ThinkTool
+    from trinity.tools.calculator import CalculatorTool
+    from trinity.tools.think import ThinkTool
 
     if not ToolRegistry.contains("calculator"):
         ToolRegistry.register_value("calculator", CalculatorTool)
@@ -101,7 +101,7 @@ class TestOrchestratorWithCalculator:
         _register_agents()
         _register_tools()
 
-        from ultron.tools.calculator import CalculatorTool
+        from trinity.tools.calculator import CalculatorTool
 
         engine = MagicMock()
         engine.engine_id = "mock"
@@ -164,7 +164,7 @@ class TestAPIServerRoundtrip:
         pytest.importorskip("fastapi")
         from fastapi.testclient import TestClient
 
-        from ultron.server.app import create_app
+        from trinity.server.app import create_app
 
         engine = _make_engine("API response!")
         app = create_app(engine, "test-model")
@@ -189,7 +189,7 @@ class TestAPIServerRoundtrip:
         pytest.importorskip("fastapi")
         from fastapi.testclient import TestClient
 
-        from ultron.server.app import create_app
+        from trinity.server.app import create_app
 
         engine = _make_engine()
         app = create_app(engine, "test-model")
@@ -241,7 +241,7 @@ class TestTelemetryThroughAgent:
     def test_telemetry_record_created(self):
         """Telemetry records are now produced by InstrumentedEngine,
         not by agents directly."""
-        from ultron.telemetry.instrumented_engine import InstrumentedEngine
+        from trinity.telemetry.instrumented_engine import InstrumentedEngine
 
         _register_agents()
         bus = EventBus(record_history=True)
@@ -264,9 +264,9 @@ class TestToolExecutorIntegration:
 
     def test_calculator_and_think(self):
         _register_tools()
-        from ultron.tools._stubs import ToolExecutor
-        from ultron.tools.calculator import CalculatorTool
-        from ultron.tools.think import ThinkTool
+        from trinity.tools._stubs import ToolExecutor
+        from trinity.tools.calculator import CalculatorTool
+        from trinity.tools.think import ThinkTool
 
         bus = EventBus(record_history=True)
         executor = ToolExecutor([CalculatorTool(), ThinkTool()], bus=bus)
@@ -301,8 +301,8 @@ class TestHeuristicRewardWithTelemetry:
     """HeuristicRewardFunction scores using TelemetryRecord data."""
 
     def test_reward_from_telemetry_record(self):
-        from ultron.learning._stubs import RoutingContext
-        from ultron.learning.routing.heuristic_reward import HeuristicRewardFunction
+        from trinity.learning._stubs import RoutingContext
+        from trinity.learning.routing.heuristic_reward import HeuristicRewardFunction
 
         rec = TelemetryRecord(
             timestamp=0.0,
@@ -330,7 +330,7 @@ class TestRouterPolicyRegistryDiscovery:
     """RouterPolicyRegistry discovers both heuristic and learned."""
 
     def test_both_policies_registered(self):
-        from ultron.learning import ensure_registered
+        from trinity.learning import ensure_registered
 
         ensure_registered()
         assert RouterPolicyRegistry.contains("heuristic")
@@ -343,8 +343,8 @@ class TestTelemetryPipeline:
     def test_store_then_aggregate(self, tmp_path):
         import time
 
-        from ultron.telemetry.aggregator import TelemetryAggregator
-        from ultron.telemetry.store import TelemetryStore
+        from trinity.telemetry.aggregator import TelemetryAggregator
+        from trinity.telemetry.store import TelemetryStore
 
         db = tmp_path / "telemetry.db"
         store = TelemetryStore(db)
@@ -387,8 +387,8 @@ class TestEventBusTelemetryAggregator:
     """EventBus → TelemetryStore → TelemetryAggregator end-to-end."""
 
     def test_event_driven_pipeline(self, tmp_path):
-        from ultron.telemetry.aggregator import TelemetryAggregator
-        from ultron.telemetry.store import TelemetryStore
+        from trinity.telemetry.aggregator import TelemetryAggregator
+        from trinity.telemetry.store import TelemetryStore
 
         db = tmp_path / "telemetry.db"
         store = TelemetryStore(db)
@@ -419,9 +419,9 @@ class TestAskFlowWithRouterPolicy:
     """Full ask flow with router policy (mocked)."""
 
     def test_mocked_ask_with_registry_router(self):
-        from ultron.learning._stubs import RoutingContext
-        from ultron.learning.routing.heuristic_policy import ensure_registered
-        from ultron.learning.routing.router import HeuristicRouter
+        from trinity.learning._stubs import RoutingContext
+        from trinity.learning.routing.heuristic_policy import ensure_registered
+        from trinity.learning.routing.router import HeuristicRouter
 
         ensure_registered()
         router_cls = RouterPolicyRegistry.get("heuristic")
@@ -442,10 +442,10 @@ class TestRewardTelemetryIntegration:
     def test_score_from_aggregated_stats(self, tmp_path):
         import time
 
-        from ultron.learning._stubs import RoutingContext
-        from ultron.learning.routing.heuristic_reward import HeuristicRewardFunction
-        from ultron.telemetry.aggregator import TelemetryAggregator
-        from ultron.telemetry.store import TelemetryStore
+        from trinity.learning._stubs import RoutingContext
+        from trinity.learning.routing.heuristic_reward import HeuristicRewardFunction
+        from trinity.telemetry.aggregator import TelemetryAggregator
+        from trinity.telemetry.store import TelemetryStore
 
         db = tmp_path / "telemetry.db"
         store = TelemetryStore(db)
@@ -487,12 +487,12 @@ class TestRewardTelemetryIntegration:
 
 
 class TestSDKImport:
-    """Verify Ultron class is importable from openjarvis."""
+    """Verify Trinity class is importable from trinity."""
 
-    def test_ultron_imports(self):
-        from ultron import Ultron
+    def test_trinity_imports(self):
+        from trinity import Trinity
 
-        assert Ultron is not None
+        assert Trinity is not None
 
 
 class TestSDKAskFlow:
@@ -501,12 +501,12 @@ class TestSDKAskFlow:
     def test_sdk_ask_e2e(self):
         from unittest.mock import patch
 
-        from ultron.core.config import UltronConfig
-        from ultron.sdk import Ultron
+        from trinity.core.config import TrinityConfig
+        from trinity.sdk import Trinity
 
         engine = _make_engine("SDK response")
-        with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=UltronConfig(), model="test-model")
+        with patch("trinity.sdk.get_engine", return_value=("mock", engine)):
+            j = Trinity(config=TrinityConfig(), model="test-model")
             result = j.ask("Hello from integration test")
             assert result == "SDK response"
             j.close()
@@ -516,10 +516,10 @@ class TestSDKMemoryHandle:
     """SDK memory handle with SQLite backend."""
 
     def test_index_and_search(self, tmp_path):
-        from ultron.core.config import UltronConfig
-        from ultron.sdk import MemoryHandle
+        from trinity.core.config import TrinityConfig
+        from trinity.sdk import MemoryHandle
 
-        cfg = UltronConfig()
+        cfg = TrinityConfig()
         handle = MemoryHandle(cfg)
 
         mock_backend = MagicMock()
@@ -550,8 +550,8 @@ class TestBenchmarkRegistryDiscovery:
     """BenchmarkRegistry discovers latency + throughput."""
 
     def test_discovers_benchmarks(self):
-        from ultron.bench import ensure_registered
-        from ultron.core.registry import BenchmarkRegistry
+        from trinity.bench import ensure_registered
+        from trinity.core.registry import BenchmarkRegistry
 
         ensure_registered()
         assert BenchmarkRegistry.contains("latency")
@@ -564,9 +564,9 @@ class TestBenchmarkSuiteRunAll:
     def test_suite_produces_jsonl(self):
         import json
 
-        from ultron.bench import ensure_registered
-        from ultron.bench._stubs import BenchmarkSuite
-        from ultron.core.registry import BenchmarkRegistry
+        from trinity.bench import ensure_registered
+        from trinity.bench._stubs import BenchmarkSuite
+        from trinity.core.registry import BenchmarkRegistry
 
         ensure_registered()
         benchmarks = [cls() for _, cls in BenchmarkRegistry.items()]
@@ -588,10 +588,10 @@ class TestFullPipeline:
     def test_full_pipeline(self, tmp_path):
         from unittest.mock import patch
 
-        from ultron.agents._stubs import AgentResult
-        from ultron.core.config import UltronConfig
-        from ultron.core.registry import AgentRegistry
-        from ultron.sdk import Ultron
+        from trinity.agents._stubs import AgentResult
+        from trinity.core.config import TrinityConfig
+        from trinity.core.registry import AgentRegistry
+        from trinity.sdk import Trinity
 
         engine = _make_engine("Pipeline response")
 
@@ -611,11 +611,11 @@ class TestFullPipeline:
 
         AgentRegistry.register_value("pipeline-test", PipelineAgent)
 
-        cfg = UltronConfig()
+        cfg = TrinityConfig()
         cfg.telemetry.db_path = str(tmp_path / "telemetry.db")
 
-        with patch("ultron.sdk.get_engine", return_value=("mock", engine)):
-            j = Ultron(config=cfg, model="test-model")
+        with patch("trinity.sdk.get_engine", return_value=("mock", engine)):
+            j = Trinity(config=cfg, model="test-model")
             result = j.ask("Full pipeline test", agent="pipeline-test")
             assert result == "Pipeline response"
             j.close()

@@ -6,7 +6,7 @@ import unicodedata
 
 import pytest
 
-from ultron.server import ultron_brain as brain
+from trinity.server import trinity_brain as brain
 
 DELETE = 'I\'m about to click "Delete" in Photos. Say yes to go ahead.'
 NAO_SALVAR = 'I\'m about to click "Não salvar" in Notepad. Say yes to go ahead.'

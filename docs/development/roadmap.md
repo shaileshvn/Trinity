@@ -16,35 +16,35 @@ These are the areas where active development is happening and contributions are 
 ## How to Get Involved
 
 1. Browse the workstreams below for an item that interests you
-2. Check if a [GitHub issue](https://github.com/codeWithNitish01/OpenUltron/issues) already exists for it — if not, [open one](https://github.com/codeWithNitish01/OpenUltron/issues/new/choose)
+2. Check if a [GitHub issue](https://github.com/your_name/trinity/issues) already exists for it — if not, [open one](https://github.com/your_name/trinity/issues/new/choose)
 3. Comment **"take"** on the issue to get auto-assigned
-4. Read the [Contributing Guide](https://github.com/codeWithNitish01/OpenUltron/blob/main/CONTRIBUTING.md) for development setup and PR process
+4. Read the [Contributing Guide](https://github.com/your_name/trinity/blob/main/CONTRIBUTING.md) for development setup and PR process
 
 ---
 
 ## Workstreams
 
-Ultron development is organized into **five independent workstreams**. Contributors can pick any track that matches their skills and interests — workstreams are designed to be worked on in parallel without blocking each other.
+Trinity development is organized into **five independent workstreams**. Contributors can pick any track that matches their skills and interests — workstreams are designed to be worked on in parallel without blocking each other.
 
 Every item carries a maturity tag:
 
 | Tag | Meaning | Contributor guidance |
 |-----|---------|---------------------|
-| **Ready** | Well-scoped, implementation path is clear | Pick it up — check [issues](https://github.com/codeWithNitish01/OpenUltron/issues) for a spec or write one |
-| **Design Needed** | Concept is clear but needs a spec before code | Start a [design discussion](https://github.com/codeWithNitish01/OpenUltron/discussions) or draft an RFC |
+| **Ready** | Well-scoped, implementation path is clear | Pick it up — check [issues](https://github.com/your_name/trinity/issues) for a spec or write one |
+| **Design Needed** | Concept is clear but needs a spec before code | Start a [design discussion](https://github.com/your_name/trinity/discussions) or draft an RFC |
 | **Research-Stage** | Exploratory, needs investigation before designing | Read the relevant papers, prototype, share findings |
 
 ---
 
 ### Workstream 1: Continuous Operators & Agents
 
-Operators are Ultron's key differentiator — persistent, scheduled, stateful agents that run autonomously on personal devices. The current tick-based architecture (OperatorManager → TaskScheduler → AgentExecutor → OperativeAgent) is solid but needs hardening for truly long-horizon autonomy.
+Operators are Trinity's key differentiator — persistent, scheduled, stateful agents that run autonomously on personal devices. The current tick-based architecture (OperatorManager → TaskScheduler → AgentExecutor → OperativeAgent) is solid but needs hardening for truly long-horizon autonomy.
 
 #### Where you can help
 
 | Item | Maturity | Details |
 |------|----------|---------|
-| Operator health checks & heartbeat monitoring | **Ready** | Add liveness probes to OperatorManager; surface in `ultron operators status`. Detect stalled operators beyond the existing reconciliation loop. |
+| Operator health checks & heartbeat monitoring | **Ready** | Add liveness probes to OperatorManager; surface in `trinity operators status`. Detect stalled operators beyond the existing reconciliation loop. |
 | Metrics collection for operator manifests | **Ready** | The `metrics` field exists in `OperatorManifest` but is not collected. Wire it to telemetry. **Good first issue.** |
 | Capability policy enforcement | **Ready** | `required_capabilities` field exists in manifests but is not enforced. Connect to the existing RBAC `CapabilityPolicy` system. **Good first issue.** |
 | Rate limiting per operator | **Ready** | Prevent runaway operators from hammering inference. Add configurable rate limits to OperatorManager. |
@@ -57,7 +57,7 @@ Operators are Ultron's key differentiator — persistent, scheduled, stateful ag
 
 ### Workstream 2: Mobile & Messaging Clients
 
-Personal AI must be accessible from the devices people actually carry. Ultron runs on laptops, workstations, and servers — users interact via their phones.
+Personal AI must be accessible from the devices people actually carry. Trinity runs on laptops, workstations, and servers — users interact via their phones.
 
 **Currently supported:**
 
@@ -105,7 +105,7 @@ Personal AI's core tension: local models preserve privacy but lack capability; c
 
 ### Workstream 4: Tutorials & Documentation
 
-Ultron has reference docs and four tutorials, but critical gaps remain in continuous agents, LM evaluation, learning approaches, and custom tools. Video tutorials are scoped as a contributor opportunity — written tutorials come first, with video scripts included so anyone can record.
+Trinity has reference docs and four tutorials, but critical gaps remain in continuous agents, LM evaluation, learning approaches, and custom tools. Video tutorials are scoped as a contributor opportunity — written tutorials come first, with video scripts included so anyone can record.
 
 #### Where you can help
 
@@ -123,7 +123,7 @@ Ultron has reference docs and four tutorials, but critical gaps remain in contin
 
 ### Workstream 5: Hardware Breadth
 
-Personal AI means running on the hardware people actually own. Each new hardware target expands who can use Ultron and generates data for the research agenda (energy, cost, latency tradeoffs across silicon).
+Personal AI means running on the hardware people actually own. Each new hardware target expands who can use Trinity and generates data for the research agenda (energy, cost, latency tradeoffs across silicon).
 
 Adding a new hardware target involves up to four components: hardware detection in `core/config.py`, an inference engine adapter in `engine/`, an energy monitor in `telemetry/`, and an entry in the GPU specs database in `telemetry/gpu_monitor.py`.
 

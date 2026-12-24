@@ -15,7 +15,7 @@ const SIGN_IN: Record<Provider, string> = {
 };
 const MAKE: Record<Provider, string> = { openrouter: 'Create Key', nvidia: 'Generate API Key', google: 'Create API key', claude: 'Create Key', openai: 'Create new secret key' };
 
-/** First run on the phone, and "Set up Ultron's brain" in Settings: three ways, none needs the others. */
+/** First run on the phone, and "Set up Trinity's brain" in Settings: three ways, none needs the others. */
 export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: SetupStep) => void; onSave: (l: PhoneLink) => void; onScan: () => void; onClose: () => void }) {
   const { link, step, onStep: setStep } = p;
   const [gemma, setGemma] = useState<GemmaState | null>(null);
@@ -28,7 +28,7 @@ export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: Se
   const clouds = cloudNames(link);
   const ready = clouds.length > 0 || gemma?.state === 'ready';
   return (
-    <div className="pu" role="dialog" aria-modal="true" aria-label="Set up Ultron">
+    <div className="pu" role="dialog" aria-modal="true" aria-label="Set up Trinity">
       <header>
         {step === 'start' ? <span /> : <button className="ph-ico" onClick={() => setStep('start')} aria-label="Back"><ArrowLeft size={24} /></button>}
         <button className="ph-ico" onClick={p.onClose} aria-label="Close setup"><X size={24} /></button>
@@ -39,7 +39,7 @@ export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: Se
           <p>Pick one. Each has a free way, and you can add the others later.</p>
           <button className="pu-way" onClick={p.onScan}>
             <Monitor size={26} aria-hidden />
-            <span><b>Link my PC</b><small>Already use Ultron there? Scan its code. Your AI keys and OmniRoute come along.</small></span>
+            <span><b>Link my PC</b><small>Already use Trinity there? Scan its code. Your AI keys and OmniRoute come along.</small></span>
           </button>
           <button className="pu-way" onClick={() => setStep('key')}>
             {clouds.length ? <Check size={26} aria-hidden /> : <KeyRound size={26} aria-hidden />}
@@ -198,7 +198,7 @@ function GemmaStep({ link, gemma, onSave, onDone }: { link: PhoneLink; gemma: Ge
         <>
           <progress max={100} value={s === 'checking' ? 100 : pct} aria-label="Gemma download" />
           <p role="status">
-            {s === 'checking' ? 'Checking the download…' : s === 'waiting' ? `Waiting for Wi‑Fi (${pct}%)` : `${pct}%. You can leave Ultron, it goes on.`}
+            {s === 'checking' ? 'Checking the download…' : s === 'waiting' ? `Waiting for Wi‑Fi (${pct}%)` : `${pct}%. You can leave Trinity, it goes on.`}
           </p>
         </>
       )}

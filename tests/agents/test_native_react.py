@@ -7,12 +7,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.agents._stubs import AgentContext
-from ultron.agents.native_react import NativeReActAgent
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import AgentRegistry
-from ultron.core.types import Conversation, Message, Role, ToolResult
-from ultron.tools._stubs import BaseTool, ToolSpec
+from trinity.agents._stubs import AgentContext
+from trinity.agents.native_react import NativeReActAgent
+from trinity.core.events import EventBus, EventType
+from trinity.core.registry import AgentRegistry
+from trinity.core.types import Conversation, Message, Role, ToolResult
+from trinity.tools._stubs import BaseTool, ToolSpec
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -19,8 +19,8 @@ All tools implement the `BaseTool` abstract base class.
 
 ```python
 from abc import ABC, abstractmethod
-from ultron.tools._stubs import ToolSpec
-from ultron.core.types import ToolResult
+from trinity.tools._stubs import ToolSpec
+from trinity.core.types import ToolResult
 
 class BaseTool(ABC):
     tool_id: str
@@ -100,7 +100,7 @@ The `ToolResult` dataclass holds the result of a tool execution.
 The `ToolExecutor` is the central dispatch engine for tool calls. It manages a set of tool instances, parses JSON arguments, measures execution latency, and publishes events on the event bus.
 
 ```python
-from ultron.tools._stubs import ToolExecutor
+from trinity.tools._stubs import ToolExecutor
 
 executor = ToolExecutor(tools=[calculator, think_tool], bus=event_bus)
 
@@ -108,7 +108,7 @@ executor = ToolExecutor(tools=[calculator, think_tool], bus=event_bus)
 openai_tools = executor.get_openai_tools()
 
 # Execute a tool call
-from ultron.core.types import ToolCall
+from trinity.core.types import ToolCall
 tc = ToolCall(id="call_1", name="calculator", arguments='{"expression": "2+2"}')
 result = executor.execute(tc)
 print(result.content)  # "4"
@@ -150,9 +150,9 @@ The `build_tool_descriptions()` function is the **single source of truth** for g
 ### Usage
 
 ```python
-from ultron.tools._stubs import build_tool_descriptions
-from ultron.tools.calculator import CalculatorTool
-from ultron.tools.think import ThinkTool
+from trinity.tools._stubs import build_tool_descriptions
+from trinity.tools.calculator import CalculatorTool
+from trinity.tools.think import ThinkTool
 
 tools = [CalculatorTool(), ThinkTool()]
 desc = build_tool_descriptions(tools)
@@ -237,7 +237,7 @@ Evaluates mathematical expressions safely using Python's `ast` module. No arbitr
 **Example:**
 
 ```python
-from ultron.tools.calculator import CalculatorTool
+from trinity.tools.calculator import CalculatorTool
 
 calc = CalculatorTool()
 result = calc.execute(expression="sqrt(144) + 3**2")
@@ -260,7 +260,7 @@ A zero-cost reasoning scratchpad. The input is echoed back as the output, allowi
 **Example:**
 
 ```python
-from ultron.tools.think import ThinkTool
+from trinity.tools.think import ThinkTool
 
 think = ThinkTool()
 result = think.execute(thought="Let me break this problem into steps...")
@@ -294,8 +294,8 @@ Searches the memory backend for relevant context and returns formatted results w
 **Example:**
 
 ```python
-from ultron.tools.retrieval import RetrievalTool
-from ultron.memory.sqlite import SQLiteMemory
+from trinity.tools.retrieval import RetrievalTool
+from trinity.memory.sqlite import SQLiteMemory
 
 backend = SQLiteMemory(db_path="./memory.db")
 retrieval = RetrievalTool(backend=backend)
@@ -326,7 +326,7 @@ Delegates a sub-query to an inference engine. Useful for summarization, sub-ques
 **Example:**
 
 ```python
-from ultron.tools.llm_tool import LLMTool
+from trinity.tools.llm_tool import LLMTool
 
 llm = LLMTool(engine=my_engine, model="qwen3:8b")
 result = llm.execute(
@@ -365,7 +365,7 @@ Reads file contents with safety validations. Supports optional directory restric
 **Example:**
 
 ```python
-from ultron.tools.file_read import FileReadTool
+from trinity.tools.file_read import FileReadTool
 
 reader = FileReadTool(allowed_dirs=["/home/user/projects"])
 result = reader.execute(path="/home/user/projects/README.md", max_lines=50)
@@ -505,12 +505,12 @@ Schedules a new task for future or recurring execution.
 **Example (via agent tool call):**
 
 ```python
-from ultron.scheduler.tools import ScheduleTaskTool
-from ultron.scheduler.scheduler import TaskScheduler
-from ultron.scheduler.store import SchedulerStore
+from trinity.scheduler.tools import ScheduleTaskTool
+from trinity.scheduler.scheduler import TaskScheduler
+from trinity.scheduler.store import SchedulerStore
 
-store = SchedulerStore(db_path="~/.openjarvis/scheduler.db")
-scheduler = TaskScheduler(store=store, system=ultron_system)
+store = SchedulerStore(db_path="~/.trinity/scheduler.db")
+scheduler = TaskScheduler(store=store, system=trinity_system)
 scheduler.start()
 
 tool = ScheduleTaskTool()
@@ -582,9 +582,9 @@ Cancels a task permanently (sets status to `"cancelled"` and clears `next_run`).
 Tools are registered via the `@ToolRegistry.register()` decorator, making them discoverable by name at runtime.
 
 ```python
-from ultron.core.registry import ToolRegistry
-from ultron.tools._stubs import BaseTool, ToolSpec
-from ultron.core.types import ToolResult
+from trinity.core.registry import ToolRegistry
+from trinity.tools._stubs import BaseTool, ToolSpec
+from trinity.core.types import ToolResult
 
 
 @ToolRegistry.register("my_tool")
@@ -621,7 +621,7 @@ class MyTool(BaseTool):
 After registration, use the tool with an agent:
 
 ```bash
-ultron ask --agent orchestrator --tools my_tool "Process this data"
+trinity ask --agent orchestrator --tools my_tool "Process this data"
 ```
 
 ---
@@ -634,13 +634,13 @@ Tools are specified as a comma-separated list with the `--tools` flag. An agent 
 
 ```bash
 # Single tool
-ultron ask --agent orchestrator --tools calculator "What is 15% of 340?"
+trinity ask --agent orchestrator --tools calculator "What is 15% of 340?"
 
 # Multiple tools
-ultron ask --agent orchestrator --tools calculator,think "Solve: 2x + 5 = 13"
+trinity ask --agent orchestrator --tools calculator,think "Solve: 2x + 5 = 13"
 
 # All available tools (list them)
-ultron ask --agent orchestrator --tools calculator,think,retrieval,file_read "..."
+trinity ask --agent orchestrator --tools calculator,think,retrieval,file_read "..."
 ```
 
 ### Via Python SDK
@@ -648,9 +648,9 @@ ultron ask --agent orchestrator --tools calculator,think,retrieval,file_read "..
 Tools are passed as a list of name strings:
 
 ```python
-from ultron import Ultron
+from trinity import Trinity
 
-j = Ultron()
+j = Trinity()
 
 # Use calculator and think tools
 result = j.ask_full(

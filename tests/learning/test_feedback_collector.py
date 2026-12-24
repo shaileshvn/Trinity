@@ -1,12 +1,12 @@
-"""Tests for ultron.optimize.feedback.collector module."""
+"""Tests for trinity.optimize.feedback.collector module."""
 
 from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from ultron.core.types import Trace
-from ultron.learning.optimize.feedback.collector import FeedbackCollector
-from ultron.learning.optimize.feedback.judge import TraceJudge
+from trinity.core.types import Trace
+from trinity.learning.optimize.feedback.collector import FeedbackCollector
+from trinity.learning.optimize.feedback.judge import TraceJudge
 
 
 def _make_trace(trace_id: str = "trace-001") -> Trace:

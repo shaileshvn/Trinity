@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from ultron.bench._stubs import BaseBenchmark, BenchmarkResult, BenchmarkSuite
+from trinity.bench._stubs import BaseBenchmark, BenchmarkResult, BenchmarkSuite
 
 
 class TestBenchmarkResult:

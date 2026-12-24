@@ -1,8 +1,7 @@
 {
-  "name": "ultron-chat",
+  "name": "trinity-chat",
   "private": true,
   "version": "1.0.1",
-  "author": "Nitish",
   "type": "module",
   "packageManager": "npm@11.19.0",
   "engines": {

@@ -1,6 +1,6 @@
 import numpy as np
 
-from ultron import voice_id
+from trinity import voice_id
 
 
 def test_features_and_pass_through_when_off(tmp_path, monkeypatch):
@@ -31,7 +31,7 @@ def test_voice_routes_and_forget_command(tmp_path, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from ultron.server import ultron_brain
+    from trinity.server import trinity_brain
 
     monkeypatch.setattr(voice_id, "PRINT", tmp_path / "owner.npy")
     monkeypatch.setattr(voice_id, "ensure_model", lambda: True)
@@ -39,9 +39,9 @@ def test_voice_routes_and_forget_command(tmp_path, monkeypatch):
         voice_id, "enroll", lambda clips: np.save(voice_id.PRINT, [1.0])
     )
     app = FastAPI()
-    app.include_router(ultron_brain.ultron_router)
+    app.include_router(trinity_brain.trinity_router)
     c = TestClient(app, base_url="http://127.0.0.1")
-    assert c.get("/v1/ultron/voice").json() == {
+    assert c.get("/v1/trinity/voice").json() == {
         "enrolled": False,
         "lines": voice_id.LINES,
     }
@@ -54,34 +54,34 @@ def test_voice_routes_and_forget_command(tmp_path, monkeypatch):
         return buf.getvalue()
 
     short = {f"clip{i}": (f"{i}.wav", wav(0.5)) for i in range(3)}
-    assert c.post("/v1/ultron/voice", files=short).status_code == 400
+    assert c.post("/v1/trinity/voice", files=short).status_code == 400
     good = {f"clip{i}": (f"{i}.wav", wav(2)) for i in range(3)}
-    assert c.post("/v1/ultron/voice", files=good).json() == {"enrolled": True}
+    assert c.post("/v1/trinity/voice", files=good).json() == {"enrolled": True}
     assert (
         c.post(
-            "/v1/ultron/voice", files=good, headers={"Origin": "http://evil.com"}
+            "/v1/trinity/voice", files=good, headers={"Origin": "http://evil.com"}
         ).status_code
         == 403
     )
-    assert "answer any voice" in ultron_brain._instant("t", "Ultron, forget my voice.")
+    assert "answer any voice" in trinity_brain._instant("t", "Trinity, forget my voice.")
     assert not voice_id.PRINT.exists()
-    assert "nothing to forget" in ultron_brain._instant("t", "forget my voice")
-    assert "voice setup" in ultron_brain._instant("t", "Ultron, learn my voice.")
+    assert "nothing to forget" in trinity_brain._instant("t", "forget my voice")
+    assert "voice setup" in trinity_brain._instant("t", "Trinity, learn my voice.")
 
 
 def test_voice_check_takes_raw_pcm(tmp_path, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from ultron.server import ultron_brain
+    from trinity.server import trinity_brain
 
     monkeypatch.setattr(voice_id, "PRINT", tmp_path / "owner.npy")
     voice_id._owner.cache_clear()
     app = FastAPI()
-    app.include_router(ultron_brain.ultron_router)
+    app.include_router(trinity_brain.trinity_router)
     c = TestClient(app, base_url="http://127.0.0.1")
     pcm = np.zeros(48000 * 2, np.int16).tobytes()  # 2 s at 48 kHz
-    url = "/v1/ultron/voice/check?rate=48000"
+    url = "/v1/trinity/voice/check?rate=48000"
     assert c.post(url, content=pcm).json() == {"owner": True, "score": None}
     monkeypatch.setattr(voice_id, "active", lambda: True)
     got = []
@@ -99,19 +99,19 @@ def test_short_clip_cannot_answer_a_pending_yes(monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from ultron.server import ultron_brain
+    from trinity.server import trinity_brain
 
     monkeypatch.setattr(voice_id, "active", lambda: True)
     monkeypatch.setattr(voice_id, "score", lambda clip: None)  # too short to judge
-    monkeypatch.setattr(ultron_brain, "_DRAFTS", {})
+    monkeypatch.setattr(trinity_brain, "_DRAFTS", {})
     app = FastAPI()
-    app.include_router(ultron_brain.ultron_router)
+    app.include_router(trinity_brain.trinity_router)
     c = TestClient(app, base_url="http://127.0.0.1")
-    url = "/v1/ultron/voice/check?rate=16000"
+    url = "/v1/trinity/voice/check?rate=16000"
     yes = np.zeros(16000 // 2, np.int16).tobytes()  # half a second
 
     assert c.post(url, content=yes).json() == {"owner": True, "score": None}
-    ultron_brain._DRAFTS["voice"] = {"ts": time.time(), "kind": "pc", "say": "?"}
+    trinity_brain._DRAFTS["voice"] = {"ts": time.time(), "kind": "pc", "say": "?"}
     got = c.post(url, content=yes).json()
     assert got == {"owner": False, "score": None, "too_short": True}
     # Only the asking conversation's action counts: a short yes in the desktop app
@@ -120,10 +120,10 @@ def test_short_clip_cannot_answer_a_pending_yes(monkeypatch):
     assert c.post(url + "&conv=voice", content=yes).json()["owner"] is False
     assert c.post(url, content=b"").json()["owner"] is False  # nothing to judge at all
     # An expired question no longer holds anything back.
-    ultron_brain._DRAFTS["voice"]["ts"] = time.time() - ultron_brain.PENDING_SECONDS - 1
+    trinity_brain._DRAFTS["voice"]["ts"] = time.time() - trinity_brain.PENDING_SECONDS - 1
     assert c.post(url, content=yes).json()["owner"] is True
     # A voice the model can judge still decides on its score.
-    ultron_brain._DRAFTS["voice"]["ts"] = time.time()
+    trinity_brain._DRAFTS["voice"]["ts"] = time.time()
     monkeypatch.setattr(voice_id, "score", lambda clip: 0.5)
     assert c.post(url, content=yes).json()["owner"] is True
 
@@ -134,7 +134,7 @@ def test_voice_check_stops_reading_when_upload_exceeds_limit(monkeypatch):
     import pytest
     from fastapi import HTTPException
 
-    from ultron.server import ultron_brain
+    from trinity.server import trinity_brain
 
     monkeypatch.setattr(voice_id, "active", lambda: True)
 
@@ -147,7 +147,7 @@ def test_voice_check_stops_reading_when_upload_exceeds_limit(monkeypatch):
             raise AssertionError("The endpoint continued reading an oversized body")
 
     with pytest.raises(HTTPException) as exc_info:
-        asyncio.run(ultron_brain.ultron_voice_check(OversizedRequest(), rate=8000))
+        asyncio.run(trinity_brain.trinity_voice_check(OversizedRequest(), rate=8000))
 
     assert exc_info.value.status_code == 413
 
@@ -203,32 +203,32 @@ def test_desktop_asks_the_server_so_a_short_yes_cant_answer_a_pending_action(
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from ultron import ultron_desktop
-    from ultron.server import ultron_brain
+    from trinity import trinity_desktop
+    from trinity.server import trinity_brain
 
     monkeypatch.setattr(voice_id, "active", lambda: True)
     monkeypatch.setattr(voice_id, "score", lambda clip: None)  # too short to judge
-    monkeypatch.setattr(ultron_brain, "_DRAFTS", {})
+    monkeypatch.setattr(trinity_brain, "_DRAFTS", {})
     app = FastAPI()
-    app.include_router(ultron_brain.ultron_router)
+    app.include_router(trinity_brain.trinity_router)
     c = TestClient(app, base_url="http://127.0.0.1")
     monkeypatch.setattr(
-        ultron_desktop.httpx,
+        trinity_desktop.httpx,
         "post",
-        lambda url, **k: c.post(url[len(ultron_desktop.API) :], **k),
+        lambda url, **k: c.post(url[len(trinity_desktop.API) :], **k),
     )
     yes = np.full(8000, 0.2, np.float32)  # half a second
 
-    assert ultron_desktop.owner_voice(yes)
-    ultron_brain._DRAFTS["desktop"] = {"ts": time.time(), "kind": "email", "say": "?"}
-    assert not ultron_desktop.owner_voice(yes)
+    assert trinity_desktop.owner_voice(yes)
+    trinity_brain._DRAFTS["desktop"] = {"ts": time.time(), "kind": "email", "say": "?"}
+    assert not trinity_desktop.owner_voice(yes)
 
     # Server down: fall back to the local check rather than going deaf.
     def down(*_a, **_k):
         raise OSError("connection refused")
 
-    monkeypatch.setattr(ultron_desktop.httpx, "post", down)
-    assert ultron_desktop.owner_voice(yes)
+    monkeypatch.setattr(trinity_desktop.httpx, "post", down)
+    assert trinity_desktop.owner_voice(yes)
 
 
 def test_server_wont_run_a_spoken_yes_without_a_matching_owner_check(monkeypatch):
@@ -240,20 +240,20 @@ def test_server_wont_run_a_spoken_yes_without_a_matching_owner_check(monkeypatch
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from ultron.server import ultron_brain
+    from trinity.server import trinity_brain
 
     monkeypatch.setattr(voice_id, "active", lambda: True)
     monkeypatch.setattr(voice_id, "score", lambda clip: 0.5)  # judged: the owner
-    monkeypatch.setattr(ultron_brain, "_DRAFTS", {})
-    monkeypatch.setattr(ultron_brain, "_OWNER_MATCH", {})
+    monkeypatch.setattr(trinity_brain, "_DRAFTS", {})
+    monkeypatch.setattr(trinity_brain, "_OWNER_MATCH", {})
     app = FastAPI()
-    app.include_router(ultron_brain.ultron_router)
+    app.include_router(trinity_brain.trinity_router)
     c = TestClient(app, base_url="http://127.0.0.1")
     stamps = itertools.count(time.time())
     refused = "couldn't confirm that was your voice"
 
     def draft(conv="voice"):  # an unknown module, so an accepted yes runs nothing
-        ultron_brain._DRAFTS[conv] = {
+        trinity_brain._DRAFTS[conv] = {
             "ts": next(stamps),
             "kind": "pc",
             "mod": "nope",
@@ -264,34 +264,34 @@ def test_server_wont_run_a_spoken_yes_without_a_matching_owner_check(monkeypatch
 
     def owner_heard(conv="voice"):
         pcm = np.zeros(16000, np.int16).tobytes()
-        url = f"/v1/ultron/voice/check?rate=16000&conv={conv}"
+        url = f"/v1/trinity/voice/check?rate=16000&conv={conv}"
         assert c.post(url, content=pcm).json()["owner"]
 
     def say(text, **extra):
         body = {"messages": [{"role": "user", "content": text}], **extra}
-        return c.post("/v1/ultron/reply/stream", json=body).text
+        return c.post("/v1/trinity/reply/stream", json=body).text
 
     draft()
     assert refused in say("yes", spoken=True)  # no check at all
-    assert "voice" in ultron_brain._DRAFTS  # still waiting for the owner
+    assert "voice" in trinity_brain._DRAFTS  # still waiting for the owner
     plain = c.post(
-        "/v1/ultron/reply",
+        "/v1/trinity/reply",
         json={"messages": [{"role": "user", "content": "yes"}], "spoken": True},
     ).json()
     assert (
         refused in plain["text"] and plain["draft_pending"]
     )  # the non-stream route too
-    assert "voice" in ultron_brain._DRAFTS
+    assert "voice" in trinity_brain._DRAFTS
     assert say("yes") == "That action is disabled."  # typed: no voice to check
 
     # A match for this conversation's pending action vouches for one answer.
     draft()
     owner_heard()
-    same = dict(ultron_brain._DRAFTS["voice"])
+    same = dict(trinity_brain._DRAFTS["voice"])
     assert say("yes", spoken=True) == "That action is disabled."
 
     # ...only once: with the very same action pending again, the used match is gone.
-    ultron_brain._DRAFTS["voice"] = same
+    trinity_brain._DRAFTS["voice"] = same
     assert refused in say("yes", spoken=True)
 
     # A match from another conversation doesn't count.
@@ -323,24 +323,27 @@ def test_desktop_drops_a_heard_command_that_is_not_the_owners(monkeypatch):
     import threading
     from types import SimpleNamespace
 
-    from ultron import ultron_desktop
+    from trinity import trinity_desktop
 
     asked = threading.Event()
     app = SimpleNamespace(
-        s={"pause_s": -1},  # stop listening after one quiet chunk
+        s={"pause_s": -1, "private_voice": True},  # stop listening after one quiet chunk
         set_state=lambda _state: None,
         mouth=SimpleNamespace(echo=lambda _t: False, say=lambda _t: None),
         brain=SimpleNamespace(ask=lambda _t: asked.set()),
+        now={},
         conversing=False,
+        typing=False,
     )
     stream = SimpleNamespace(read=lambda n: (np.zeros((n, 1), np.int16), False))
     stt = SimpleNamespace(
-        transcribe=lambda *_a, **_k: ([SimpleNamespace(text="send it")], None)
+        transcribe=lambda *_a, **_k: ([SimpleNamespace(text="send it")], None),
+        detect_language=lambda _a: ("en", 1.0, [("en", 1.0)]),
     )
-    ears = ultron_desktop.Ears(app)
+    ears = trinity_desktop.Ears(app)
 
     def hear(owner):
-        monkeypatch.setattr(ultron_desktop, "owner_voice", lambda _audio: owner)
+        monkeypatch.setattr(trinity_desktop, "owner_voice", lambda _audio: owner)
         ears._hear(stream, stt, [np.zeros(1600, np.int16)], 0.0, False)
 
     hear(False)

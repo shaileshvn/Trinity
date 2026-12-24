@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from ultron.agents._stubs import AgentContext, AgentResult
-from ultron.agents.simple import SimpleAgent
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import Conversation, Message, Role
+from trinity.agents._stubs import AgentContext, AgentResult
+from trinity.agents.simple import SimpleAgent
+from trinity.core.events import EventBus, EventType
+from trinity.core.types import Conversation, Message, Role
 
 
 def _make_mock_engine(content: str = "Hello there!") -> MagicMock:

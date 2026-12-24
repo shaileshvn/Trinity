@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / ".regress-baseline.txt"  # local only (.git/info/exclude)
-REPO = "codeWithNitish01/OpenUltron"
+REPO = "your_name/trinity"
 API, HUD = "http://127.0.0.1:8001", "http://localhost:5174"
 PY = str(ROOT / ".venv" / "Scripts" / "python.exe")
 problems: list[str] = []
@@ -69,14 +69,14 @@ def http(
 
 def ask(q: str) -> str:
     code, text = http(
-        "/v1/ultron/reply",
+        "/v1/trinity/reply",
         {"conversation_id": "regress", "messages": [{"role": "user", "content": q}]},
     )
     return json.loads(text).get("text", "") if code == 200 else f"HTTP {code}"
 
 
 def ci() -> None:
-    print("CI (OpenUltron main)")
+    print("CI (Trinity main)")
     r = run(
         [
             "gh",
@@ -129,58 +129,41 @@ def sanity() -> None:
         text=True,
     )
     check("frontend tsc", r.returncode == 0, r.stdout.strip()[:200])
-    r = run(
-        [
-            "git",
-            "grep",
-            "-I",
-            "-i",
-            "-l",
-            "-P",
-            r"(?<![Oo]pen)(?<!OPEN)(?<!open-)(?<!Open-)jarvis",
-            "--",
-            ".",
-            ":!LICENSE",
-            ":!NOTICE",
-            ":!scripts/regress.py",
-        ]
-    )
-    check("no Jarvis traces", not r.stdout.strip(), r.stdout.strip()[:200])
-    r = run([PY, "-c", "import ultron.server.app, ultron.ultron_desktop"])
+    r = run([PY, "-c", "import trinity.server.app, trinity.trinity_desktop"])
     check("imports", r.returncode == 0, r.stderr.strip()[-200:])
 
 
 def live() -> None:
-    print("Live (running Ultron)")
+    print("Live (running Trinity)")
     code, _ = http("/health")
     check("API health :8001", code == 200)
     if code != 200:
         return
     try:
-        with urllib.request.urlopen(HUD + "/ultron", timeout=10) as r:
+        with urllib.request.urlopen(HUD + "/trinity", timeout=10) as r:
             check("HUD :5174", r.status == 200)
     except OSError as e:
         check("HUD :5174", False, str(e))
     for route in ("apps", "actions", "events", "bugbounty"):
-        check(f"GET /v1/ultron/{route}", http(f"/v1/ultron/{route}")[0] == 200)
+        check(f"GET /v1/trinity/{route}", http(f"/v1/trinity/{route}")[0] == 200)
     # security guards (403 = blocked); 5173 is the trading bot's UI
     check(
         "blocks origin :5173",
-        http("/v1/ultron/reply", {"messages": []}, origin="http://localhost:5173")[0]
+        http("/v1/trinity/reply", {"messages": []}, origin="http://localhost:5173")[0]
         == 403,
     )
     check(
         "blocks foreign origin",
-        http("/v1/ultron/reply", {"messages": []}, origin="https://evil.com")[0] == 403,
+        http("/v1/trinity/reply", {"messages": []}, origin="https://evil.com")[0] == 403,
     )
-    check("blocks DNS rebinding", http("/v1/ultron/apps", host="evil.com")[0] == 403)
+    check("blocks DNS rebinding", http("/v1/trinity/apps", host="evil.com")[0] == 403)
     t = ask("what time is it")
     check("instant answer", bool(re.search(r"\d{1,2}:\d{2}", t)), t[:60])
     t = ask(
         "Reply with just the word OK."
-    )  # ponytail: one cloud round trip proves OmniRoute + ultron-free combo
+    )  # ponytail: one cloud round trip proves OmniRoute + trinity-free combo
     check("cloud brain (OmniRoute)", bool(t) and not t.startswith("HTTP"), t[:60])
-    code, wav = http("/v1/ultron/speak", {"text": "Ultron online."})
+    code, wav = http("/v1/trinity/speak", {"text": "Trinity online."})
     check("voice /speak", code == 200 and len(wav) > 1000)
 
 

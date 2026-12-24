@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("fastapi", reason="openjarvis[server] not installed")
+pytest.importorskip("fastapi", reason="trinity[server] not installed")
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from ultron.server.auth_middleware import AuthMiddleware
+from trinity.server.auth_middleware import AuthMiddleware
 
 
 def _make_app(api_key: str) -> FastAPI:

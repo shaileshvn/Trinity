@@ -9,10 +9,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ultron.channels._stubs import ChannelMessage, ChannelStatus
-from ultron.channels.whatsapp_baileys import WhatsAppBaileysChannel
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import ChannelRegistry
+from trinity.channels._stubs import ChannelMessage, ChannelStatus
+from trinity.channels.whatsapp_baileys import WhatsAppBaileysChannel
+from trinity.core.events import EventBus, EventType
+from trinity.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +45,7 @@ class TestInit:
     def test_defaults(self):
         ch = WhatsAppBaileysChannel()
         assert ch._auth_dir == ""
-        assert ch._assistant_name == "Ultron"
+        assert ch._assistant_name == "Trinity"
         assert ch._assistant_has_own_number is False
         assert ch._status == ChannelStatus.DISCONNECTED
         assert ch._process is None
@@ -79,7 +79,7 @@ class TestEnsureBridge:
         ch._runtime_dir = tmp_path
         with (
             patch("shutil.which", side_effect=lambda name: f"C:/node/{name}"),
-            patch("ultron.channels.whatsapp_baileys.os") as fake_os,
+            patch("trinity.channels.whatsapp_baileys.os") as fake_os,
             patch("subprocess.run") as run,
             pytest.raises(RuntimeError, match="Bridge entry point"),
         ):

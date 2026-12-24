@@ -9,12 +9,12 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from ultron.server import screen_text
+from trinity.server import screen_text
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 
 if sys.platform == "win32":
-    from ultron.server import desktop_control as d
+    from trinity.server import desktop_control as d
 
 
 def _line(*words, y=10):

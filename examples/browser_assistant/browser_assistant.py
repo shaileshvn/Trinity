@@ -50,10 +50,10 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        from ultron import Ultron
+        from trinity import Trinity
     except ImportError:
         print(
-            "Error: openjarvis is not installed. "
+            "Error: trinity is not installed. "
             "Install it with:  uv sync --extra dev",
             file=sys.stderr,
         )
@@ -81,10 +81,10 @@ def main() -> None:
     print("-" * 60)
 
     try:
-        j = Ultron(model=args.model, engine_key=args.engine)
+        j = Trinity(model=args.model, engine_key=args.engine)
     except Exception as exc:
         print(
-            f"Error: could not initialize Ultron -- {exc}\n\n"
+            f"Error: could not initialize Trinity -- {exc}\n\n"
             "Make sure your engine is running. For Ollama:\n"
             "  ollama serve\n"
             "  ollama pull qwen3:8b\n\n"

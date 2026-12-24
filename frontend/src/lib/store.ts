@@ -34,13 +34,13 @@ export interface AgentEvent {
 
 // ── localStorage persistence ──────────────────────────────────────────
 
-const CONVERSATIONS_KEY = 'openjarvis-conversations';
-const SETTINGS_KEY = 'openjarvis-settings';
-const OPTIN_KEY = 'openjarvis-optin';
-const OPTIN_NAME_KEY = 'openjarvis-display-name';
-const OPTIN_EMAIL_KEY = 'openjarvis-email';
-const OPTIN_ANONID_KEY = 'openjarvis-anon-id';
-const OPTIN_SEEN_KEY = 'openjarvis-optin-seen';
+const CONVERSATIONS_KEY = 'trinity-conversations';
+const SETTINGS_KEY = 'trinity-settings';
+const OPTIN_KEY = 'trinity-optin';
+const OPTIN_NAME_KEY = 'trinity-display-name';
+const OPTIN_EMAIL_KEY = 'trinity-email';
+const OPTIN_ANONID_KEY = 'trinity-anon-id';
+const OPTIN_SEEN_KEY = 'trinity-optin-seen';
 
 interface ConversationStore {
   version: 1;
@@ -96,8 +96,8 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 interface Settings {
   theme: ThemeMode;
   apiUrl: string;
-  // Local server API key (OPENJARVIS_API_KEY). Sent as a Bearer token on
-  // /v1 + /api requests so a key-protected `ultron serve` doesn't 401 the
+  // Local server API key (TRINITY_SERVER_KEY). Sent as a Bearer token on
+  // /v1 + /api requests so a key-protected `trinity serve` doesn't 401 the
   // frontend (#266). Empty = no auth header (keyless local default).
   apiKey: string;
   fontSize: 'small' | 'default' | 'large';
@@ -114,7 +114,7 @@ interface Settings {
 
 function loadSettings(): Settings {
   const defaults: Settings = {
-    theme: 'system',
+    theme: 'dark',
     apiUrl: '',
     apiKey: '',
     fontSize: 'default',

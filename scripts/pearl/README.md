@@ -1,11 +1,11 @@
 # Pearl Tooling
 
 This directory holds standalone Pearl ecosystem utilities that are useful during
-model enablement or validation but are not part of the Ultron runtime.
+model enablement or validation but are not part of the Trinity runtime.
 
 - `model_converter.py` creates experimental Pearl-compatible staging
   checkpoints from raw Hugging Face safetensors models.
 
-Keep user-facing mining commands in `src/ultron/cli/` and runtime provider
-code in `src/ultron/mining/`. Scripts here should be explicit operational
+Keep user-facing mining commands in `src/trinity/cli/` and runtime provider
+code in `src/trinity/mining/`. Scripts here should be explicit operational
 tools that developers run manually.

@@ -3,18 +3,18 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from ultron.server import ultron_brain as b
+from trinity.server import trinity_brain as b
 
 
 def test_the_switch_is_off_until_turned_on_and_is_remembered(tmp_path, monkeypatch):
     monkeypatch.setattr(b, "_accessibility_file", lambda: tmp_path / "a" / "x.json")
     monkeypatch.setattr(b, "_check", lambda *a, **k: None)
     app = FastAPI()
-    app.include_router(b.ultron_router)
+    app.include_router(b.trinity_router)
     web = TestClient(app)
-    assert web.get("/v1/ultron/accessibility").json() == {"adhd": False}
-    web.post("/v1/ultron/accessibility", json={"adhd": True})
-    assert web.get("/v1/ultron/accessibility").json() == {"adhd": True}
+    assert web.get("/v1/trinity/accessibility").json() == {"adhd": False}
+    web.post("/v1/trinity/accessibility", json={"adhd": True})
+    assert web.get("/v1/trinity/accessibility").json() == {"adhd": True}
     (tmp_path / "a" / "x.json").write_text("[1]", encoding="utf-8")
     assert not b._adhd_on()
 

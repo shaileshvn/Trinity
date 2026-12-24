@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultron.learning._stubs import RoutingContext
+from trinity.learning._stubs import RoutingContext
 
 
 class TestRoutingContext:

@@ -9,7 +9,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from ultron.server import pilot_mode as pm
+from trinity.server import pilot_mode as pm
 
 HELD, TAPPED = 0x8000, 0x0001  # GetAsyncKeyState: down now, pressed since the last call
 
@@ -62,7 +62,7 @@ class _Keyboard:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="real keys and mouse: Windows")
 def test_esc_ends_a_long_typing(monkeypatch):
-    from ultron.server import desktop_control as dc
+    from trinity.server import desktop_control as dc
 
     keys = _Keyboard()
     monkeypatch.setattr(dc, "_user32", keys)
@@ -73,7 +73,7 @@ def test_esc_ends_a_long_typing(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="real keys and mouse: Windows")
 def test_typing_outside_pilot_is_never_cut(monkeypatch):
-    from ultron.server import desktop_control as dc
+    from trinity.server import desktop_control as dc
 
     keys = _Keyboard()
     monkeypatch.setattr(dc, "_user32", keys)
@@ -83,7 +83,7 @@ def test_typing_outside_pilot_is_never_cut(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="real keys and mouse: Windows")
 def test_no_click_or_key_after_esc(monkeypatch):
-    from ultron.server import desktop_control as dc
+    from trinity.server import desktop_control as dc
 
     keys = _Keyboard()
     monkeypatch.setattr(dc, "_user32", keys)

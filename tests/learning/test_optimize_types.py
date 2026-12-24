@@ -1,8 +1,8 @@
-"""Tests for ultron.optimize.types module."""
+"""Tests for trinity.optimize.types module."""
 
 from __future__ import annotations
 
-from ultron.learning.optimize.types import (
+from trinity.learning.optimize.types import (
     OptimizationRun,
     SampleScore,
     SearchDimension,
@@ -11,7 +11,7 @@ from ultron.learning.optimize.types import (
     TrialFeedback,
     TrialResult,
 )
-from ultron.recipes.loader import Recipe
+from trinity.recipes.loader import Recipe
 
 # ---------------------------------------------------------------------------
 # SearchDimension

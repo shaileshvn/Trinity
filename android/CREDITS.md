@@ -28,4 +28,4 @@ SOFTWARE.
 ```
 
 The instant commands (`CommandPlugin.kt`, `frontend/src/lib/commands.ts`) are adapted from
-[Vikas Kashyap](https://github.com/vikas-kashyap97)'s Ultron phone app, contributed in #83.
+[Vikas Kashyap](https://github.com/vikas-kashyap97)'s Trinity phone app, contributed in #83.

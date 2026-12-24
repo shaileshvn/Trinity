@@ -56,10 +56,10 @@ def main() -> None:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     try:
-        from ultron import Ultron
+        from trinity import Trinity
     except ImportError:
         print(
-            "Error: openjarvis is not installed. "
+            "Error: trinity is not installed. "
             "Install it with:  uv sync --extra dev",
             file=sys.stderr,
         )
@@ -84,12 +84,12 @@ def main() -> None:
     print()
 
     try:
-        j = Ultron(model=args.model, engine_key=args.engine)
+        j = Trinity(model=args.model, engine_key=args.engine)
     except Exception as exc:
         print(
-            f"Error: could not initialize Ultron -- {exc}\n\n"
+            f"Error: could not initialize Trinity -- {exc}\n\n"
             "Make sure an inference engine is running (e.g., ollama serve) "
-            "and the openjarvis package is installed (uv sync).",
+            "and the trinity package is installed (uv sync).",
             file=sys.stderr,
         )
         sys.exit(1)

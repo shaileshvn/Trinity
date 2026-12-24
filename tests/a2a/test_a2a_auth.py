@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from ultron.a2a.protocol import AgentCard
-from ultron.a2a.server import A2AServer
+from trinity.a2a.protocol import AgentCard
+from trinity.a2a.server import A2AServer
 
 
 def _request():

@@ -37,13 +37,13 @@ COPY . .
 # Install the project itself without re-resolving dependencies.
 RUN uv pip install --system --no-deps . && \
     maturin build --release \
-        --manifest-path rust/crates/ultron-python/Cargo.toml \
+        --manifest-path rust/crates/trinity-python/Cargo.toml \
         --interpreter python3 \
-        --out /tmp/openjarvis-rust-wheel && \
-    uv pip install --system --no-deps /tmp/openjarvis-rust-wheel/*.whl && \
-    python3 -c "import openjarvis_rust; print('openjarvis_rust ok')" && \
+        --out /tmp/trinity-rust-wheel && \
+    uv pip install --system --no-deps /tmp/trinity-rust-wheel/*.whl && \
+    python3 -c "import trinity_rust; print('trinity_rust ok')" && \
     python3 -m pip uninstall -y maturin && \
-    rm -rf /tmp/openjarvis-rust-wheel rust/target
+    rm -rf /tmp/trinity-rust-wheel rust/target
 
 FROM python:3.12.16-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
 
@@ -65,6 +65,6 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && 
 
 WORKDIR /app
 
-LABEL openjarvis-sandbox=true
+LABEL trinity-sandbox=true
 
-ENTRYPOINT ["python", "-m", "ultron.sandbox.entrypoint"]
+ENTRYPOINT ["python", "-m", "trinity.sandbox.entrypoint"]

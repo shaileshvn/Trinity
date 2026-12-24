@@ -1,18 +1,18 @@
 ---
 title: Code Snippets
-description: Copy-paste patterns for common Ultron tasks
+description: Copy-paste patterns for common Trinity tasks
 ---
 
 # Code Snippets
 
-Ready-to-use patterns for the most common Ultron tasks. Each snippet is self-contained and copy-pasteable.
+Ready-to-use patterns for the most common Trinity tasks. Each snippet is self-contained and copy-pasteable.
 
 ## Ask a Question (3 lines)
 
 ```python
-from ultron import Ultron
+from trinity import Trinity
 
-with Ultron() as j:
+with Trinity() as j:
     print(j.ask("What is the capital of France?"))
 ```
 
@@ -20,10 +20,10 @@ with Ultron() as j:
 
 ```python
 import asyncio
-from ultron import Ultron
+from trinity import Trinity
 
 async def main():
-    with Ultron() as j:
+    with Trinity() as j:
         async for token in j.ask_stream("Tell me a story"):
             print(token, end="", flush=True)
 
@@ -33,9 +33,9 @@ asyncio.run(main())
 ## Agent with Tools (5 lines)
 
 ```python
-from ultron import Ultron
+from trinity import Trinity
 
-with Ultron() as j:
+with Trinity() as j:
     result = j.ask_full(
         "Search the web for the latest Python release",
         agent="orchestrator",
@@ -47,9 +47,9 @@ with Ultron() as j:
 ## Memory: Index + Search (6 lines)
 
 ```python
-from ultron import Ultron
+from trinity import Trinity
 
-with Ultron() as j:
+with Trinity() as j:
     j.memory.index("./docs/", chunk_size=512)
     results = j.memory.search("deployment options")
     for r in results:
@@ -68,12 +68,12 @@ tools = ["web_search", "think", "file_read"]
 prompt = "Research the given topic and write a summary."
 ```
 
-Run with: `ultron compose run research_assistant "quantum computing advances"`
+Run with: `trinity compose run research_assistant "quantum computing advances"`
 
 ## API Server (1 command)
 
 ```bash
-ultron serve --port 8000 --engine ollama --model qwen3:8b
+trinity serve --port 8000 --engine ollama --model qwen3:8b
 ```
 
 Any OpenAI-compatible client works against this endpoint.
@@ -81,16 +81,16 @@ Any OpenAI-compatible client works against this endpoint.
 ## Docker Deployment (2 commands)
 
 ```bash
-docker build -t openjarvis .
-docker run -p 8000:8000 openjarvis serve --host 0.0.0.0
+docker build -t trinity .
+docker run -p 8000:8000 trinity serve --host 0.0.0.0
 ```
 
 ## Custom Tool (10 lines)
 
 ```python
-from ultron.core.registry import ToolRegistry
-from ultron.core.types import ToolResult
-from ultron.tools._stubs import BaseTool, ToolSpec
+from trinity.core.registry import ToolRegistry
+from trinity.core.types import ToolResult
+from trinity.tools._stubs import BaseTool, ToolSpec
 
 @ToolRegistry.register("my_tool")
 class MyTool(BaseTool):
@@ -108,9 +108,9 @@ class MyTool(BaseTool):
 ## Multi-Model Routing (5 lines)
 
 ```python
-from ultron import Ultron
+from trinity import Trinity
 
-j = Ultron()
+j = Trinity()
 # Router automatically selects the best model per query
 simple = j.ask("What is 2+2?")            # routes to fast/cheap model
 complex = j.ask("Analyze this research paper...")  # routes to capable model
@@ -120,9 +120,9 @@ j.close()
 ## Human-in-the-Loop Confirmation (6 lines)
 
 ```python
-from ultron import Ultron
+from trinity import Trinity
 
-with Ultron() as j:
+with Trinity() as j:
     result = j.ask_full(
         "Delete old log files in /tmp",
         agent="orchestrator",

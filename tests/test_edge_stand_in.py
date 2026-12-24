@@ -1,10 +1,10 @@
-"""On a PC without Edge, "Edge" means the browser Ultron would use instead."""
+"""On a PC without Edge, "Edge" means the browser Trinity would use instead."""
 
 import pytest
 
 pytest.importorskip("uiautomation")
 
-from ultron.server import browser_control, desktop_control  # noqa: E402
+from trinity.server import browser_control, desktop_control  # noqa: E402
 
 
 @pytest.mark.parametrize(

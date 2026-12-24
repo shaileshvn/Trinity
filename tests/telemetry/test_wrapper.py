@@ -6,10 +6,10 @@ from collections.abc import AsyncIterator, Sequence
 from typing import Any, Dict, List
 from unittest import mock
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import Message, Role, TelemetryRecord
-from ultron.engine._base import InferenceEngine
-from ultron.telemetry.wrapper import instrumented_generate
+from trinity.core.events import EventBus, EventType
+from trinity.core.types import Message, Role, TelemetryRecord
+from trinity.engine._base import InferenceEngine
+from trinity.telemetry.wrapper import instrumented_generate
 
 
 class _StubEngine(InferenceEngine):

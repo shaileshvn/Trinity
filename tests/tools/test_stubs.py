@@ -6,13 +6,13 @@ import json
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import ToolCall, ToolResult
-from ultron.security.audit import AuditLogger
-from ultron.security.capabilities import DEFAULT_TOOL_CAPABILITIES
-from ultron.security.types import ThreatLevel
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
-from ultron.tools.code_interpreter import CodeInterpreterTool
+from trinity.core.events import EventBus, EventType
+from trinity.core.types import ToolCall, ToolResult
+from trinity.security.audit import AuditLogger
+from trinity.security.capabilities import DEFAULT_TOOL_CAPABILITIES
+from trinity.security.types import ThreatLevel
+from trinity.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from trinity.tools.code_interpreter import CodeInterpreterTool
 
 # ---------------------------------------------------------------------------
 # Helpers

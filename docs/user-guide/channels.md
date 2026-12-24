@@ -1,6 +1,6 @@
 # Channels
 
-The channels module lets Ultron send and receive messages through external messaging platforms. Each platform has a dedicated channel implementation that connects directly to the platform's API -- there is no intermediate gateway.
+The channels module lets Trinity send and receive messages through external messaging platforms. Each platform has a dedicated channel implementation that connects directly to the platform's API -- there is no intermediate gateway.
 
 !!! note "Channels are disabled by default"
     The `[channel]` config section defaults to `enabled = false`. You must set `enabled = true` and configure platform-specific credentials before channel features become active.
@@ -60,7 +60,7 @@ graph LR
 ### Connecting
 
 ```python title="connect.py"
-from ultron.channels.telegram import TelegramChannel
+from trinity.channels.telegram import TelegramChannel
 
 channel = TelegramChannel(
     bot_token="YOUR_BOT_TOKEN",  # (1)!
@@ -75,7 +75,7 @@ print(channel.status())  # ChannelStatus.CONNECTED
 ### Sending Messages
 
 ```python title="send_message.py"
-from ultron.channels.telegram import TelegramChannel
+from trinity.channels.telegram import TelegramChannel
 
 channel = TelegramChannel()
 channel.connect()
@@ -100,8 +100,8 @@ channel.disconnect()
 Register handler callbacks before calling `connect()`. Each handler receives a `ChannelMessage` and can optionally return a reply string.
 
 ```python title="receive_messages.py"
-from ultron.channels._stubs import ChannelMessage
-from ultron.channels.discord_channel import DiscordChannel
+from trinity.channels._stubs import ChannelMessage
+from trinity.channels.discord_channel import DiscordChannel
 
 channel = DiscordChannel()
 
@@ -125,7 +125,7 @@ channel.connect()                    # (2)!
 ### Listing Available Channels
 
 ```python title="list_channels.py"
-from ultron.channels.slack import SlackChannel
+from trinity.channels.slack import SlackChannel
 
 channel = SlackChannel()
 channel.connect()
@@ -164,8 +164,8 @@ Every incoming message is delivered to handlers as a `ChannelMessage` dataclass.
 Pass an `EventBus` to publish channel events to the rest of the system:
 
 ```python title="channel_events.py"
-from ultron.core.events import EventBus, EventType
-from ultron.channels.telegram import TelegramChannel
+from trinity.core.events import EventBus, EventType
+from trinity.channels.telegram import TelegramChannel
 
 bus = EventBus()
 
@@ -194,32 +194,32 @@ channel.connect()
 
 ## CLI Commands
 
-The `ultron channel` subcommand group provides quick access to channel operations.
+The `trinity channel` subcommand group provides quick access to channel operations.
 
 ### List Channels
 
 ```bash
-ultron channel list
+trinity channel list
 ```
 
 ### Send a Message
 
 ```bash
 # Send to a channel by name
-ultron channel send telegram "Build completed successfully"
+trinity channel send telegram "Build completed successfully"
 ```
 
 ### Show Status
 
 ```bash
-ultron channel status
+trinity channel status
 ```
 
 ---
 
 ## API Server Endpoints
 
-When `ultron serve` is running, three channel endpoints are available. Channels must be configured and enabled in `[channel]` for these endpoints to return data.
+When `trinity serve` is running, three channel endpoints are available. Channels must be configured and enabled in `[channel]` for these endpoints to return data.
 
 ### `GET /v1/channels`
 
@@ -275,9 +275,9 @@ Possible values: `connected`, `disconnected`, `connecting`, `error`, `not_config
 
 ## Configuration
 
-Channel settings live in the `[channel]` section of `~/.openjarvis/config.toml`. Each platform has its own nested sub-section.
+Channel settings live in the `[channel]` section of `~/.trinity/config.toml`. Each platform has its own nested sub-section.
 
-```toml title="~/.openjarvis/config.toml"
+```toml title="~/.trinity/config.toml"
 [channel]
 enabled = true
 default_channel = ""
@@ -312,9 +312,9 @@ This example connects a Telegram channel, registers a handler that echoes messag
 
 ```python title="full_example.py"
 import time
-from ultron.channels._stubs import ChannelMessage
-from ultron.channels.telegram import TelegramChannel
-from ultron.core.events import EventBus
+from trinity.channels._stubs import ChannelMessage
+from trinity.channels.telegram import TelegramChannel
+from trinity.core.events import EventBus
 
 bus = EventBus()
 channel = TelegramChannel(
@@ -339,7 +339,7 @@ print(f"Available channels: {channels}")
 
 # Send a message
 if channels:
-    channel.send(channels[0], "Hello from Ultron!")
+    channel.send(channels[0], "Hello from Trinity!")
 
 # Wait for incoming messages
 time.sleep(10)
@@ -357,12 +357,12 @@ print(f"Total messages received: {len(received_messages)}")
 ### How It Works
 
 ```
-Your phone  ──text──▶  SendBlue  ──webhook──▶  ngrok tunnel  ──▶  Ultron
+Your phone  ──text──▶  SendBlue  ──webhook──▶  ngrok tunnel  ──▶  Trinity
                                                                        │
 Your phone  ◀──iMessage──  SendBlue  ◀──API call──  DeepResearch agent ◀┘
 ```
 
-When someone texts the SendBlue number, SendBlue POSTs the message to your webhook. Ultron sends an immediate "Message received!" acknowledgment, runs the DeepResearch agent, and sends the response back via iMessage.
+When someone texts the SendBlue number, SendBlue POSTs the message to your webhook. Trinity sends an immediate "Message received!" acknowledgment, runs the DeepResearch agent, and sends the response back via iMessage.
 
 ### Setup (Browser UI)
 
@@ -378,7 +378,7 @@ The easiest way is through the Agents UI:
 
 ### Tunnel Setup (Required)
 
-Since Ultron runs locally, you need a tunnel so SendBlue can reach your webhook:
+Since Trinity runs locally, you need a tunnel so SendBlue can reach your webhook:
 
 ```bash
 # Install ngrok (one time)
@@ -416,7 +416,7 @@ To get a dedicated number, upgrade to a paid SendBlue plan.
 ### Programmatic Setup
 
 ```python title="sendblue_setup.py"
-from ultron.channels.sendblue import SendBlueChannel
+from trinity.channels.sendblue import SendBlueChannel
 
 channel = SendBlueChannel(
     api_key_id="YOUR_API_KEY_ID",         # or SENDBLUE_API_KEY_ID env var
@@ -426,7 +426,7 @@ channel = SendBlueChannel(
 channel.connect()
 
 # Send a message
-ok = channel.send("+15551234567", "Hello from Ultron!")
+ok = channel.send("+15551234567", "Hello from Trinity!")
 ```
 
 ### Webhook Endpoint
@@ -450,7 +450,7 @@ The server exposes `POST /webhooks/sendblue` which:
 
 ### Configuration
 
-```toml title="~/.openjarvis/config.toml"
+```toml title="~/.trinity/config.toml"
 [channel.sendblue]
 api_key_id = "YOUR_API_KEY_ID"
 api_secret_key = "YOUR_API_SECRET_KEY"
@@ -466,15 +466,15 @@ export SENDBLUE_API_SECRET_KEY="your_secret"
 export SENDBLUE_FROM_NUMBER="+16452468235"
 
 # Check channel status
-ultron channel status --channel-type sendblue
+trinity channel status --channel-type sendblue
 
 # Send a message
-ultron channel send sendblue "+15551234567" "Hello from Ultron!"
+trinity channel send sendblue "+15551234567" "Hello from Trinity!"
 ```
 
 ### Server Restart Behavior
 
-SendBlue bindings are **automatically restored on server restart**. When `ultron serve` starts:
+SendBlue bindings are **automatically restored on server restart**. When `trinity serve` starts:
 
 1. The server checks the database for existing SendBlue channel bindings
 2. Re-creates the `SendBlueChannel` instance with stored credentials
@@ -530,7 +530,7 @@ If `ready` is `false`, the Messaging tab shows a "Disconnected" badge with a "Re
 `WhatsAppBaileysChannel` is registered as `"whatsapp_baileys"` in `ChannelRegistry` and provides **bidirectional WhatsApp messaging** using the Baileys protocol. It spawns a Node.js bridge subprocess that handles QR-code authentication, incoming message forwarding, and outbound message delivery.
 
 !!! warning "Node.js 22+ required"
-    The Baileys bridge is a compiled Node.js application bundled inside the package. It is auto-installed to `~/.openjarvis/whatsapp_baileys_bridge/` on first `connect()` call. If `node` is not found on `PATH`, `connect()` logs an error and sets the channel to `ChannelStatus.ERROR`.
+    The Baileys bridge is a compiled Node.js application bundled inside the package. It is auto-installed to `~/.trinity/whatsapp_baileys_bridge/` on first `connect()` call. If `node` is not found on `PATH`, `connect()` logs an error and sets the channel to `ChannelStatus.ERROR`.
 
 !!! note "WhatsApp account required"
     WhatsApp does not offer an official API for personal accounts. Baileys operates on the WhatsApp Web protocol. You must scan a QR code with your WhatsApp mobile app to authenticate on first use.
@@ -538,10 +538,10 @@ If `ready` is `false`, the Messaging tab shows a "Disconnected" badge with a "Re
 ### Connecting
 
 ```python title="whatsapp_connect.py"
-from ultron.channels.whatsapp_baileys import WhatsAppBaileysChannel
+from trinity.channels.whatsapp_baileys import WhatsAppBaileysChannel
 
 channel = WhatsAppBaileysChannel(
-    assistant_name="Ultron",           # (1)!
+    assistant_name="Trinity",           # (1)!
     assistant_has_own_number=False,    # (2)!
 )
 channel.connect()  # spawns the Node.js bridge subprocess
@@ -550,13 +550,13 @@ channel.connect()  # spawns the Node.js bridge subprocess
 1. Display name used in conversation context.
 2. Set `True` if the assistant has a dedicated WhatsApp number and should not filter its own messages.
 
-On first connection, the bridge will print a QR code to the terminal. Scan it with the WhatsApp app on your phone to authenticate. Authentication state is saved to `~/.openjarvis/whatsapp_baileys_bridge/auth/` and reused on subsequent connections.
+On first connection, the bridge will print a QR code to the terminal. Scan it with the WhatsApp app on your phone to authenticate. Authentication state is saved to `~/.trinity/whatsapp_baileys_bridge/auth/` and reused on subsequent connections.
 
 ### Receiving Messages
 
 ```python title="whatsapp_receive.py"
-from ultron.channels._stubs import ChannelMessage
-from ultron.channels.whatsapp_baileys import WhatsAppBaileysChannel
+from trinity.channels._stubs import ChannelMessage
+from trinity.channels.whatsapp_baileys import WhatsAppBaileysChannel
 
 channel = WhatsAppBaileysChannel()
 
@@ -582,7 +582,7 @@ Messages are addressed by WhatsApp **JID** (Jabber ID) -- the canonical identifi
 
 ok = channel.send(
     "15551234567@s.whatsapp.net",      # JID of the recipient
-    "Hello from Ultron!",
+    "Hello from Trinity!",
 )
 
 if not ok:
@@ -600,8 +600,8 @@ channel.disconnect()
 
 | Parameter                  | Type       | Default     | Description                                            |
 |----------------------------|------------|-------------|--------------------------------------------------------|
-| `auth_dir`                 | `str`      | `~/.openjarvis/whatsapp_baileys_bridge/auth` | Baileys auth state directory |
-| `assistant_name`           | `str`      | `"Ultron"`  | Display name for the assistant                         |
+| `auth_dir`                 | `str`      | `~/.trinity/whatsapp_baileys_bridge/auth` | Baileys auth state directory |
+| `assistant_name`           | `str`      | `"Trinity"`  | Display name for the assistant                         |
 | `assistant_has_own_number` | `bool`     | `False`     | Whether the assistant has a dedicated WhatsApp number  |
 | `bus`                      | `EventBus` | `None`      | Event bus for publishing channel events                |
 
@@ -629,10 +629,10 @@ When a `bus` is provided, `WhatsAppBaileysChannel` publishes the same events as 
 
 WhatsApp Baileys channel settings live in the `[channel.whatsapp_baileys]` subsection:
 
-```toml title="~/.openjarvis/config.toml"
+```toml title="~/.trinity/config.toml"
 [channel.whatsapp_baileys]
-auth_dir = "/home/user/.openjarvis/whatsapp_baileys_bridge/auth"
-assistant_name = "Ultron"
+auth_dir = "/home/user/.trinity/whatsapp_baileys_bridge/auth"
+assistant_name = "Trinity"
 assistant_has_own_number = false
 ```
 
@@ -641,6 +641,6 @@ assistant_has_own_number = false
 ## See Also
 
 - [Architecture: Channels](../architecture/channels.md) -- listener loop internals and channel design
-- [API Reference: Channels](../api-reference/ultron/channels/index.md) -- full class and type signatures
+- [API Reference: Channels](../api-reference/trinity/channels/index.md) -- full class and type signatures
 - [Getting Started: Configuration](../getting-started/configuration.md) -- full config reference
 - [User Guide: Agents](agents.md) -- agent system documentation

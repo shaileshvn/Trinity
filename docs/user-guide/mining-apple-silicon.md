@@ -1,6 +1,6 @@
 # Mining Pearl on Apple Silicon (and other CPU hosts)
 
-Ultron can mine the [Pearl](https://github.com/pearl-research-labs/pearl) chain
+Trinity can mine the [Pearl](https://github.com/pearl-research-labs/pearl) chain
 on Apple Silicon Macs (M1/M2/M3/M4) using the `cpu-pearl` provider. **This is
 v1**: decoupled CPU mining. Your existing local LLM workflow (Ollama, MLX-LM,
 llama.cpp, vLLM) is untouched; mining runs in the background as a separate
@@ -38,7 +38,7 @@ kernel path.
 ## Install
 
 ```bash
-# from your Ultron repo
+# from your Trinity repo
 uv sync --extra mining-pearl-cpu
 ```
 
@@ -56,12 +56,12 @@ uv pip install ../miner/miner-utils ../miner/pearl-gateway ../miner/miner-base
 ## Configure
 
 Create a Pearl wallet and start a synced `pearld` separately using Pearl's
-README. Then write Ultron' mining config:
+README. Then write Trinity' mining config:
 
 ```bash
 export PEARLD_RPC_PASSWORD="rpcpass"
 
-ultron mine init \
+trinity mine init \
   --provider cpu-pearl \
   --wallet-address "<your-prl1...address>" \
   --pearld-rpc-url http://127.0.0.1:44107 \
@@ -94,11 +94,11 @@ metrics_port = 9109
 ## Run
 
 ```bash
-ultron mine doctor        # capability matrix
-ultron mine start         # launch gateway + miner-loop subprocesses
-ultron mine status        # check sidecar + gateway metrics
-ultron mine logs -n 120   # print recent logs
-ultron mine stop          # stop mining subprocesses
+trinity mine doctor        # capability matrix
+trinity mine start         # launch gateway + miner-loop subprocesses
+trinity mine status        # check sidecar + gateway metrics
+trinity mine logs -n 120   # print recent logs
+trinity mine stop          # stop mining subprocesses
 ```
 
 ## Reading `mine doctor`
@@ -106,7 +106,7 @@ ultron mine stop          # stop mining subprocesses
 Each row is one check. `✓` means the check passed; `✗` shows the actionable fix.
 
 ```
-$ ultron mine doctor
+$ trinity mine doctor
 Hardware
   GPU vendor          apple                            ✓
   Apple chip          M2 Max                           ✓
@@ -145,14 +145,14 @@ Session
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `mine doctor` says `Pearl Python packages not installed` | Wheels not built yet | Run `ultron mine init` |
+| `mine doctor` says `Pearl Python packages not installed` | Wheels not built yet | Run `trinity mine init` |
 | `pearl-gateway` log shows `connection refused` to `http://localhost:44107` | `pearld` not running | Start `pearld` per Pearl's README |
-| `mine status` shows `last_error: gateway metrics unreachable` | `pearl-gateway` crashed | Check `~/.openjarvis/logs/mining/pearl-gateway.log` |
+| `mine status` shows `last_error: gateway metrics unreachable` | `pearl-gateway` crashed | Check `~/.trinity/logs/mining/pearl-gateway.log` |
 | Build fails with `error: linker 'cc' not found` | Xcode CLT not installed | `xcode-select --install` |
 | `maturin build` complains about `tikv-jemallocator` | macOS SDK too old | Update macOS / Xcode |
 
-For anything not on this list, capture `~/.openjarvis/logs/mining/` and open
-an issue at https://github.com/codeWithNitish01/OpenUltron/issues.
+For anything not on this list, capture `~/.trinity/logs/mining/` and open
+an issue at https://github.com/your_name/trinity/issues.
 
 ## What changes in v2 / v3
 

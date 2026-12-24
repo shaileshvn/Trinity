@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from ultron.core.types import ToolResult
-from ultron.skills.executor import SkillExecutor
-from ultron.skills.tool_adapter import SkillTool
-from ultron.skills.types import SkillManifest, SkillStep
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from trinity.core.types import ToolResult
+from trinity.skills.executor import SkillExecutor
+from trinity.skills.tool_adapter import SkillTool
+from trinity.skills.types import SkillManifest, SkillStep
+from trinity.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 
 class EchoTool(BaseTool):

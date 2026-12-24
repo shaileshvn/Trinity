@@ -10,7 +10,7 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from ultron.cli import gui_cmd
+from trinity.cli import gui_cmd
 
 
 def test_gui_custom_ports_use_project_root_and_same_origin_proxy(
@@ -57,7 +57,7 @@ def test_gui_custom_ports_use_project_root_and_same_origin_proxy(
             "run",
             "--extra",
             "desktop",
-            "ultron",
+            "trinity",
             "start",
             "--port",
             "8123",
@@ -78,7 +78,7 @@ def test_gui_custom_ports_use_project_root_and_same_origin_proxy(
         "--strictPort",
     ]
     assert kwargs["cwd"] == frontend
-    assert kwargs["env"]["OPENJARVIS_VITE_PROXY_TARGET"] == "http://127.0.0.1:8123"
+    assert kwargs["env"]["TRINITY_VITE_PROXY_TARGET"] == "http://127.0.0.1:8123"
     assert kwargs["env"]["VITE_API_URL"] == ""
     wait_for_port.assert_called_once_with(
         process,

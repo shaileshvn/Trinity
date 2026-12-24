@@ -6,7 +6,7 @@ import logging
 
 import pytest
 
-ultron_desktop = pytest.importorskip("ultron.ultron_desktop")
+trinity_desktop = pytest.importorskip("trinity.trinity_desktop")
 
 
 class FakeProc:
@@ -36,14 +36,14 @@ def services(monkeypatch, tmp_path):
         server_started = any("serve" in c for c in state["spawned"])
         return port == 8000 and server_started and state["server_opens"]
 
-    monkeypatch.setattr(ultron_desktop, "HOME_DIR", tmp_path)
-    monkeypatch.setattr(ultron_desktop.subprocess, "Popen", popen)
-    monkeypatch.setattr(ultron_desktop, "_port_open", port_open)
-    monkeypatch.setattr(ultron_desktop, "_is_hud", lambda port: False)
-    monkeypatch.setattr(ultron_desktop, "_pick_port", lambda first, ours, env: first)
-    monkeypatch.setattr(ultron_desktop.time, "sleep", lambda s: None)
-    monkeypatch.setattr(ultron_desktop, "_uses_local_omniroute", lambda: True)
-    monkeypatch.setattr(ultron_desktop, "_CHILDREN", [])
+    monkeypatch.setattr(trinity_desktop, "HOME_DIR", tmp_path)
+    monkeypatch.setattr(trinity_desktop.subprocess, "Popen", popen)
+    monkeypatch.setattr(trinity_desktop, "_port_open", port_open)
+    monkeypatch.setattr(trinity_desktop, "_is_hud", lambda port: False)
+    monkeypatch.setattr(trinity_desktop, "_pick_port", lambda first, ours, env: first)
+    monkeypatch.setattr(trinity_desktop.time, "sleep", lambda s: None)
+    monkeypatch.setattr(trinity_desktop, "_uses_local_omniroute", lambda: True)
+    monkeypatch.setattr(trinity_desktop, "_CHILDREN", [])
     return state
 
 
@@ -52,9 +52,9 @@ def _spawned(state, word):
 
 
 def test_missing_omniroute_is_a_warning_not_a_crash(services, monkeypatch, caplog):
-    monkeypatch.setattr(ultron_desktop, "_omniroute_cmd", lambda: None)
-    with caplog.at_level(logging.WARNING, logger="ultron.desktop"):
-        problems = ultron_desktop.ensure_services()
+    monkeypatch.setattr(trinity_desktop, "_omniroute_cmd", lambda: None)
+    with caplog.at_level(logging.WARNING, logger="trinity.desktop"):
+        problems = trinity_desktop.ensure_services()
     assert problems == ["No cloud brain set up: answering from the local model"]
     assert "OmniRoute isn't installed" in caplog.text
     assert not _spawned(services, "omniroute")
@@ -62,45 +62,45 @@ def test_missing_omniroute_is_a_warning_not_a_crash(services, monkeypatch, caplo
 
 
 def test_installed_omniroute_is_started(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
-    assert ultron_desktop.ensure_services() == []
+    monkeypatch.setattr(trinity_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
+    assert trinity_desktop.ensure_services() == []
     assert services["spawned"][0] == ["omniroute.cmd", "--no-open"]
 
 
 def test_running_omniroute_is_not_started_again(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
+    monkeypatch.setattr(trinity_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
     services["omni_up"] = True
-    assert ultron_desktop.ensure_services() == []
+    assert trinity_desktop.ensure_services() == []
     assert not _spawned(services, "omniroute")
 
 
 def test_omniroute_that_wont_launch_is_skipped(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
+    monkeypatch.setattr(trinity_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
     services["fail"] = "omniroute"
-    problems = ultron_desktop.ensure_services()
+    problems = trinity_desktop.ensure_services()
     assert problems == ["OmniRoute didn't start: answering from the local model"]
     assert _spawned(services, "serve")  # the rest still starts
 
 
 def test_server_that_wont_launch_is_reported(services, monkeypatch, caplog):
-    monkeypatch.setattr(ultron_desktop, "_uses_local_omniroute", lambda: False)
-    services["fail"] = "ultron.cli"
-    with caplog.at_level(logging.ERROR, logger="ultron.desktop"):
-        problems = ultron_desktop.ensure_services()
-    assert problems == ["The Ultron server didn't start"]
-    assert "Could not start the Ultron server" in caplog.text
+    monkeypatch.setattr(trinity_desktop, "_uses_local_omniroute", lambda: False)
+    services["fail"] = "trinity.cli"
+    with caplog.at_level(logging.ERROR, logger="trinity.desktop"):
+        problems = trinity_desktop.ensure_services()
+    assert problems == ["The Trinity server didn't start"]
+    assert "Could not start the Trinity server" in caplog.text
 
 
 def test_server_that_exits_is_reported_at_once(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_uses_local_omniroute", lambda: False)
+    monkeypatch.setattr(trinity_desktop, "_uses_local_omniroute", lambda: False)
     services.update(server_exit=1, server_opens=False)
-    problems = ultron_desktop.ensure_services()
-    assert problems == ["The Ultron server stopped while starting"]
+    problems = trinity_desktop.ensure_services()
+    assert problems == ["The Trinity server stopped while starting"]
 
 
 def test_every_state_has_a_colour_tip_and_orb_look():
-    app = ultron_desktop.UltronApp
-    assert set(app.COLORS) == set(app.TIPS) == set(ultron_desktop.Widget.ALPHA)
+    app = trinity_desktop.TrinityApp
+    assert set(app.COLORS) == set(app.TIPS) == set(trinity_desktop.Widget.ALPHA)
 
 
 def test_omniroute_cmd_is_npms_launcher_or_on_path(tmp_path, monkeypatch):
@@ -108,39 +108,44 @@ def test_omniroute_cmd_is_npms_launcher_or_on_path(tmp_path, monkeypatch):
     launcher_path = tmp_path / "npm" / "omniroute.cmd"
     launcher_path.write_text("")
     monkeypatch.setenv("APPDATA", str(tmp_path))
-    assert ultron_desktop._omniroute_cmd() == str(launcher_path)
+    assert trinity_desktop._omniroute_cmd() == str(launcher_path)
     monkeypatch.delenv("APPDATA")
-    monkeypatch.setattr(ultron_desktop.shutil, "which", lambda name: None)
-    assert ultron_desktop._omniroute_cmd() is None
+    monkeypatch.setattr(trinity_desktop.shutil, "which", lambda name: None)
+    assert trinity_desktop._omniroute_cmd() is None
 
 
 def test_window_that_wont_launch_is_reported(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_uses_local_omniroute", lambda: False)
+    monkeypatch.setattr(trinity_desktop, "_uses_local_omniroute", lambda: False)
     services["fail"] = " gui"
-    assert ultron_desktop.ensure_services() == ["The Ultron window (HUD) didn't start"]
+    assert trinity_desktop.ensure_services() == ["The Trinity window (HUD) didn't start"]
 
 
 def test_server_that_never_opens_its_port_is_reported(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_uses_local_omniroute", lambda: False)
+    monkeypatch.setattr(trinity_desktop, "_uses_local_omniroute", lambda: False)
     services["server_opens"] = False
-    problems = ultron_desktop.ensure_services()
-    assert problems == ["The Ultron server didn't come up within 3 minutes"]
+    problems = trinity_desktop.ensure_services()
+    assert problems == ["The Trinity server didn't come up within 3 minutes"]
 
 
 def test_omniroute_that_never_opens_its_port_is_reported(services, monkeypatch):
-    monkeypatch.setattr(ultron_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
-    real_port_open = ultron_desktop._port_open
+    monkeypatch.setattr(trinity_desktop, "_omniroute_cmd", lambda: "omniroute.cmd")
+    real_port_open = trinity_desktop._port_open
     monkeypatch.setattr(
-        ultron_desktop,
+        trinity_desktop,
         "_port_open",
         lambda port: port != 20128 and real_port_open(port),
     )
-    problems = ultron_desktop.ensure_services()
+    problems = trinity_desktop.ensure_services()
     assert problems == ["OmniRoute didn't come up within 3 minutes"]
 
 
 class FakeApp:
-    """What UltronApp._boot uses: its state, notifications, ears and mouth."""
+    """What TrinityApp._boot uses: its state, notifications, ears and mouth."""
+    now: dict = {}
+
+    def _watch(self):
+        pass
+
 
     def __init__(self):
         self.states, self.notes, self.spoken = [], [], []
@@ -161,7 +166,7 @@ class FakeApp:
 
 @pytest.fixture
 def boot(monkeypatch):
-    """UltronApp._boot on a FakeApp, with services and threads faked."""
+    """TrinityApp._boot on a FakeApp, with services and threads faked."""
     state = {"problems": [], "server_up": True, "started_threads": []}
 
     def ensure_services():
@@ -176,12 +181,12 @@ def boot(monkeypatch):
         def start(self):
             state["started_threads"].append(self.name)
 
-    monkeypatch.setattr(ultron_desktop, "API", "http://127.0.0.1:8000")
-    monkeypatch.setattr(ultron_desktop, "ensure_services", ensure_services)
-    monkeypatch.setattr(ultron_desktop, "_port_open", lambda port: state["server_up"])
-    monkeypatch.setattr(ultron_desktop.threading, "Thread", FakeThread)
+    monkeypatch.setattr(trinity_desktop, "API", "http://127.0.0.1:8000")
+    monkeypatch.setattr(trinity_desktop, "ensure_services", ensure_services)
+    monkeypatch.setattr(trinity_desktop, "_port_open", lambda port: state["server_up"])
+    monkeypatch.setattr(trinity_desktop.threading, "Thread", FakeThread)
     app = FakeApp()
-    state["run"] = lambda: ultron_desktop.UltronApp._boot(app)
+    state["run"] = lambda: trinity_desktop.TrinityApp._boot(app)
     state["app"] = app
     return state
 
@@ -190,8 +195,8 @@ def test_boot_goes_online_when_the_server_is_up(boot):
     boot["run"]()
     app = boot["app"]
     assert app.states == ["starting", "idle"] and app.notes == []
-    assert boot["started_threads"] == ["ultron-events", "ultron-ears"]
-    assert app.spoken == ["Ultron online."]
+    assert boot["started_threads"] == ["trinity-events", "trinity-ears", "trinity-watch"]
+    assert app.spoken == ["Trinity online."]
 
 
 def test_boot_goes_online_and_says_what_is_missing(boot):
@@ -204,14 +209,14 @@ def test_boot_goes_online_and_says_what_is_missing(boot):
 
 
 def test_boot_without_a_server_stays_in_the_tray_and_says_why(boot, caplog):
-    boot.update(problems=["The Ultron server didn't start"], server_up=False)
-    with caplog.at_level(logging.ERROR, logger="ultron.desktop"):
+    boot.update(problems=["The Trinity server didn't start"], server_up=False)
+    with caplog.at_level(logging.ERROR, logger="trinity.desktop"):
         boot["run"]()
     app = boot["app"]
     assert app.states == ["starting", "failed"]
-    assert app.notes == ["The Ultron server didn't start. Details are in desktop.log."]
+    assert app.notes == ["The Trinity server didn't start. Details are in desktop.log."]
     assert boot["started_threads"] == [] and app.spoken == []  # not listening
-    assert "Ultron isn't running: The Ultron server didn't start" in caplog.text
+    assert "Trinity isn't running: The Trinity server didn't start" in caplog.text
 
 
 def test_boot_survives_an_error_while_starting_services(boot):
@@ -219,7 +224,7 @@ def test_boot_survives_an_error_while_starting_services(boot):
     boot["run"]()
     assert boot["app"].states[-1] == "failed"
     assert boot["app"].notes == [
-        "Ultron couldn't start its services. Details are in desktop.log."
+        "Trinity couldn't start its services. Details are in desktop.log."
     ]
 
 
@@ -227,7 +232,7 @@ def test_boot_without_a_server_or_a_reason(boot):
     boot["server_up"] = False
     boot["run"]()
     assert boot["app"].notes == [
-        "The Ultron server isn't running. Details are in desktop.log."
+        "The Trinity server isn't running. Details are in desktop.log."
     ]
 
 
@@ -237,10 +242,10 @@ def test_a_failed_notification_is_only_logged():
             raise OSError("no notification area")
 
     app = type("App", (), {"icon": BrokenIcon()})()
-    ultron_desktop.UltronApp.notify(app, "hello")  # no error
+    trinity_desktop.TrinityApp.notify(app, "hello")  # no error
 
 
 def test_the_failed_orb_uses_the_error_look():
     pytest.importorskip("PIL")
-    frames = ultron_desktop.orb_frames("failed", 16)
+    frames = trinity_desktop.face_frames("failed", 16)
     assert frames and frames[0].size == (16, 16)

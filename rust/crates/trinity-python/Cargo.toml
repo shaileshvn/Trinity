@@ -1,0 +1,32 @@
+[package]
+name = "trinity-python"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "trinity_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+trinity-core = { path = "../trinity-core" }
+trinity-engine = { path = "../trinity-engine" }
+trinity-security = { path = "../trinity-security" }
+trinity-tools = { path = "../trinity-tools" }
+trinity-agents = { path = "../trinity-agents" }
+trinity-traces = { path = "../trinity-traces" }
+trinity-telemetry = { path = "../trinity-telemetry" }
+trinity-learning = { path = "../trinity-learning" }
+trinity-mcp = { path = "../trinity-mcp" }
+trinity-sessions = { path = "../trinity-sessions" }
+trinity-workflow = { path = "../trinity-workflow" }
+trinity-skills = { path = "../trinity-skills" }
+trinity-recipes = { path = "../trinity-recipes" }
+trinity-templates = { path = "../trinity-templates" }
+trinity-a2a = { path = "../trinity-a2a" }
+trinity-scheduler = { path = "../trinity-scheduler" }
+pyo3 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+once_cell = { workspace = true }
+parking_lot = { workspace = true }

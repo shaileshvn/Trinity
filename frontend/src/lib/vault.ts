@@ -7,8 +7,8 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 
-export const LINK_STORAGE = 'ultron.phone';
-export const PC_KEYS_STORAGE = 'ultron.phone.pckeys';
+export const LINK_STORAGE = 'trinity.phone';
+export const PC_KEYS_STORAGE = 'trinity.phone.pckeys';
 export const LINK_SECRET_KEYS = ['key', 'nvidia', 'openrouter', 'google', 'claude', 'openai', 'cloudKey'] as const;
 export type LinkSecretKey = (typeof LINK_SECRET_KEYS)[number];
 export type LinkSecrets = Partial<Record<LinkSecretKey, string>>;
@@ -51,7 +51,7 @@ function persistVault(): Promise<void> {
   const data = empty ? '' : JSON.stringify(cache);
   const next = writeChain
     .catch(() => undefined)
-    .then(() => invoke('plugin:ultronbrain|vaultset', { data }).then(() => undefined));
+    .then(() => invoke('plugin:trinitybrain|vaultset', { data }).then(() => undefined));
   writeChain = next.catch(() => undefined);
   return next;
 }
@@ -71,7 +71,7 @@ export async function hydrateVault(): Promise<void> {
   if (!onPhoneApp()) return;
   let fromVault: VaultPayload = {};
   try {
-    const res = await invoke<{ data?: string }>('plugin:ultronbrain|vaultget');
+    const res = await invoke<{ data?: string }>('plugin:trinitybrain|vaultget');
     fromVault = safeParse<VaultPayload>(res?.data ?? '');
   } catch {
     fromVault = {};

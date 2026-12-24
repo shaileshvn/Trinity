@@ -1,7 +1,7 @@
 /**
  * Instant phone commands, understood here without an AI: they work at once, offline and with no key.
  * Each pattern must cover the whole sentence; anything longer goes to the AI or to Pilot.
- * Adapted from Vikas Kashyap's Ultron phone app (mobile/src/phone/commands.ts). CommandPlugin.kt does them.
+ * Adapted from Vikas Kashyap's Trinity phone app (mobile/src/phone/commands.ts). CommandPlugin.kt does them.
  */
 import { invoke } from '@tauri-apps/api/core';
 
@@ -99,7 +99,7 @@ const RULES: Rule[] = [
 ];
 
 // Not \W: that also strips Hindi letters and vowel signs.
-const FILLER = /^[^\p{L}\p{M}\p{N}+]*((hey|ok|okay)\s+)?(ultron[\s,.!]+)?((please|can you|could you)\s+)*|([\s,]+(please|ultron|sir))*[^\p{L}\p{M}\p{N}%]*$/giu;
+const FILLER = /^[^\p{L}\p{M}\p{N}+]*((hey|ok|okay)\s+)?(trinity[\s,.!]+)?((please|can you|could you)\s+)*|([\s,]+(please|trinity|sir))*[^\p{L}\p{M}\p{N}%]*$/giu;
 const ON_PHONE = /\s+(on|in) (my |the |this )?(phone|mobile)$/i;
 
 /** The command *said* is, or null when it is for the AI. *linked*: the PC does these, unless you say "on my phone". */
@@ -115,7 +115,7 @@ export function parseCommand(said: string, linked = false, now = new Date()): Co
   return null;
 }
 
-/** Does it. What Ultron says, or null when the phone can't (no such app): then the AI gets the sentence. */
+/** Does it. What Trinity says, or null when the phone can't (no such app): then the AI gets the sentence. */
 export const runCommand = (c: Command): Promise<string | null> =>
   c.action === 'toofar' ? Promise.resolve('I can set reminders up to 24 hours ahead for now.') :
-  invoke<{ said?: string }>('plugin:ultroncommand|run', c).then((r) => r.said || null, () => null);
+  invoke<{ said?: string }>('plugin:trinitycommand|run', c).then((r) => r.said || null, () => null);

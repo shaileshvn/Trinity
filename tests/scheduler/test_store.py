@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.scheduler.store import SchedulerStore
+from trinity.scheduler.store import SchedulerStore
 
 
 @pytest.fixture()

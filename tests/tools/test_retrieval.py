@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from ultron.tools.retrieval import RetrievalTool
-from ultron.tools.storage._stubs import MemoryBackend, RetrievalResult
+from trinity.tools.retrieval import RetrievalTool
+from trinity.tools.storage._stubs import MemoryBackend, RetrievalResult
 
 
 class _FakeBackend(MemoryBackend):

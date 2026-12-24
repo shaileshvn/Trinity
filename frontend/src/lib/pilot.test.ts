@@ -22,7 +22,7 @@ it('hands the request and only cloud AIs to the phone', async () => {
   // A model that can find its way around a phone, not the light one that taps at random.
   expect(JSON.parse(pilotRoutes(link, {})[0].body).model).toBe('nvidia/nemotron-3.5-super-vl-120b-a12b');
   expect(await fly('set an alarm', link, new AbortController().signal)).toBe('Alarm set.');
-  expect(native.calls[0]).toMatchObject(['plugin:ultronpilot|fly', { request: 'set an alarm' }]);
+  expect(native.calls[0]).toMatchObject(['plugin:trinitypilot|fly', { request: 'set an alarm' }]);
 });
 
 it('says what is missing', async () => {

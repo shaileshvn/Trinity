@@ -10,9 +10,9 @@ import os
 
 import pytest
 
-from ultron.core.registry import EngineRegistry
-from ultron.core.types import Message, Role
-from ultron.engine.cloud import CloudEngine
+from trinity.core.registry import EngineRegistry
+from trinity.core.types import Message, Role
+from trinity.engine.cloud import CloudEngine
 
 _MINIMAX_KEY = os.environ.get("MINIMAX_API_KEY", "")
 _skip_no_key = pytest.mark.skipif(

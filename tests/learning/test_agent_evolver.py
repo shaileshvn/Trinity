@@ -13,9 +13,9 @@ try:
 except ModuleNotFoundError:
     import tomli as tomllib  # type: ignore[no-redef]
 
-from ultron.core.types import StepType, Trace, TraceStep
-from ultron.learning.agents.agent_evolver import AgentConfigEvolver
-from ultron.traces.store import TraceStore
+from trinity.core.types import StepType, Trace, TraceStep
+from trinity.learning.agents.agent_evolver import AgentConfigEvolver
+from trinity.traces.store import TraceStore
 
 # ---------------------------------------------------------------------------
 # Helpers

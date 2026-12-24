@@ -3,10 +3,10 @@
 import time
 from unittest.mock import patch
 
-from ultron.agents._stubs import AgentResult
-from ultron.agents.executor import AgentExecutor
-from ultron.agents.manager import AgentManager
-from ultron.core.events import EventBus, EventType
+from trinity.agents._stubs import AgentResult
+from trinity.agents.executor import AgentExecutor
+from trinity.agents.manager import AgentManager
+from trinity.core.events import EventBus, EventType
 
 
 def test_activity_tracking_updates_last_activity_at(tmp_path):
@@ -69,7 +69,7 @@ def test_reconcile_detects_stalled_agent(tmp_path):
     mgr = AgentManager(str(tmp_path / "test.db"))
     bus = EventBus(record_history=True)
     executor = AgentExecutor(mgr, bus)
-    from ultron.agents.scheduler import AgentScheduler
+    from trinity.agents.scheduler import AgentScheduler
 
     scheduler = AgentScheduler(mgr, executor, event_bus=bus)
 
@@ -99,7 +99,7 @@ def test_reconcile_skips_active_agent(tmp_path):
     mgr = AgentManager(str(tmp_path / "test.db"))
     bus = EventBus(record_history=True)
     executor = AgentExecutor(mgr, bus)
-    from ultron.agents.scheduler import AgentScheduler
+    from trinity.agents.scheduler import AgentScheduler
 
     scheduler = AgentScheduler(mgr, executor, event_bus=bus)
 
@@ -118,7 +118,7 @@ def test_reconcile_retries_exhausted_sets_error(tmp_path):
     mgr = AgentManager(str(tmp_path / "test.db"))
     bus = EventBus()
     executor = AgentExecutor(mgr, bus)
-    from ultron.agents.scheduler import AgentScheduler
+    from trinity.agents.scheduler import AgentScheduler
 
     scheduler = AgentScheduler(mgr, executor, event_bus=bus)
 

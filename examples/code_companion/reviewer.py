@@ -53,10 +53,10 @@ def main(
     and an overall assessment.
     """
     try:
-        from ultron import Ultron
+        from trinity import Trinity
     except ImportError:
         click.echo(
-            "Error: openjarvis is not installed. "
+            "Error: trinity is not installed. "
             "Install it with:  uv sync --extra dev",
             err=True,
         )
@@ -85,10 +85,10 @@ def main(
     click.echo("-" * 60)
 
     try:
-        j = Ultron(model=model, engine_key=engine_key)
+        j = Trinity(model=model, engine_key=engine_key)
     except Exception as exc:
         click.echo(
-            f"Error: could not initialize Ultron — {exc}\n\n"
+            f"Error: could not initialize Trinity — {exc}\n\n"
             "Make sure your engine is running. For Ollama:\n"
             "  ollama serve\n"
             "  ollama pull qwen3:8b\n\n"

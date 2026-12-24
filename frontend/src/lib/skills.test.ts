@@ -20,7 +20,7 @@ const go = () => new AbortController().signal;
 
 it('remembers, lists and forgets what you ask', () => {
   expect(memoryCommand('what do you remember about me?')).toMatch(/haven’t asked/);
-  expect(memoryCommand('Ultron, remember that my sister is called Asha.')).toBe('I’ll remember: my sister is called Asha.');
+  expect(memoryCommand('Trinity, remember that my sister is called Asha.')).toBe('I’ll remember: my sister is called Asha.');
   memoryCommand('remember I park on level 3');
   expect(memoryNote()).toContain('my sister is called Asha; I park on level 3');
   expect(memoryCommand('forget where I park')).toBe('Forgotten: I park on level 3.');

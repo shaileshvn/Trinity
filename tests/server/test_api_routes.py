@@ -9,9 +9,9 @@ fastapi = pytest.importorskip("fastapi")
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from ultron.core.events import EventBus, EventType  # noqa: E402
-from ultron.security.capabilities import CapabilityPolicy  # noqa: E402
-from ultron.server.api_routes import (  # noqa: E402
+from trinity.core.events import EventBus, EventType  # noqa: E402
+from trinity.security.capabilities import CapabilityPolicy  # noqa: E402
+from trinity.server.api_routes import (  # noqa: E402
     include_all_routes,
     memory_index,
     memory_search,
@@ -47,7 +47,7 @@ class TestAgentRoutes:
         assert resp.status_code in (404, 501)
 
     def test_admin_lifecycle_is_capability_gated_before_mutation(self):
-        from ultron.tools.agent_tools import _SPAWNED_AGENTS
+        from trinity.tools.agent_tools import _SPAWNED_AGENTS
 
         app = _make_app()
         app.state.bus = EventBus(record_history=True)
@@ -77,7 +77,7 @@ class TestAgentRoutes:
         }
 
     def test_agent_listing_is_capability_gated_before_disclosure(self):
-        from ultron.tools.agent_tools import _SPAWNED_AGENTS
+        from trinity.tools.agent_tools import _SPAWNED_AGENTS
 
         app = _make_app()
         app.state.bus = EventBus(record_history=True)
@@ -108,7 +108,7 @@ class TestAgentRoutes:
         )
 
     def test_admin_lifecycle_is_rate_limited_before_mutation(self):
-        from ultron.tools.agent_tools import _SPAWNED_AGENTS
+        from trinity.tools.agent_tools import _SPAWNED_AGENTS
 
         class _DenyLimiter:
             def __init__(self) -> None:
@@ -171,7 +171,7 @@ class TestAgentRoutes:
 
 
 class TestMemoryRoutes:
-    # 503 is the documented response when the native ``openjarvis_rust``
+    # 503 is the documented response when the native ``trinity_rust``
     # extension is absent from the venv (see TestMemoryRustMissing below).
     # These tests are only asserting "the route is wired up", so a backend
     # that cannot be built is tolerated the same way a 500 is.
@@ -195,51 +195,48 @@ class TestMemoryRoutes:
 
 
 class TestMemoryRustMissing:
-    """Regression for #502: when the native ``openjarvis_rust`` extension is
-    missing from the serving venv, memory ops must surface a CLEAR, ACTIONABLE
-    error — never the misleading "Failed to index path" or a 200 silent no-op.
-    """
+    """#502: without the compiled ``trinity_rust`` extension memory once answered 200
+    and stored nothing, then failed with a note about compilers. Now Python's own SQLite
+    does the job, so it must really store, find and index."""
 
     @staticmethod
-    def _client(monkeypatch):
-        # Force the same failure mode as a venv without the compiled extension.
+    def _client(monkeypatch, tmp_path):
         def _boom():
-            raise ImportError("No module named 'openjarvis_rust'")
+            raise ImportError("No module named 'trinity_rust'")
 
-        import ultron._rust_bridge as bridge
+        import trinity._rust_bridge as bridge
+        import trinity.core.config as config
 
         monkeypatch.setattr(bridge, "get_rust_module", _boom)
+        monkeypatch.setattr(config, "DEFAULT_CONFIG_DIR", tmp_path / "home")
         return TestClient(_make_app())
 
-    def test_store_is_not_a_silent_noop(self, monkeypatch):
-        client = self._client(monkeypatch)
-        resp = client.post("/v1/memory/store", json={"content": "hi"})
-        # Must NOT return the old 200 {"status":"stored","note":"no backend..."}.
-        assert resp.status_code == 503
-        detail = resp.json()["detail"]
-        assert "openjarvis_rust" in detail
-        assert "maturin develop" in detail
+    def test_store_is_not_a_silent_noop(self, monkeypatch, tmp_path):
+        client = self._client(monkeypatch, tmp_path)
+        assert (
+            client.post(
+                "/v1/memory/store", json={"content": "the cat is called Milo"}
+            ).status_code
+            == 200
+        )
+        assert client.get("/v1/memory/stats").json()["entries"] == 1
+        found = client.post(
+            "/v1/memory/search", json={"query": "what is the cat called"}
+        ).json()
+        assert found["results"][0]["content"] == "the cat is called Milo"
 
-    def test_index_surfaces_actionable_detail(self, monkeypatch, tmp_path):
-        (tmp_path / "note.txt").write_text("hello world some content here")
-        client = self._client(monkeypatch)
-        resp = client.post("/v1/memory/index", json={"path": str(tmp_path)})
-        assert resp.status_code == 503
-        detail = resp.json()["detail"]
-        # The frontend reads this `detail`; it must point at the real cause,
-        # not blame the indexed path.
-        assert "openjarvis_rust" in detail
-        assert detail != "Failed to index path"
-        assert detail != "No memory backend available"
+    def test_index_stores_what_it_reads(self, monkeypatch, tmp_path):
+        notes = tmp_path / "notes"
+        notes.mkdir()
+        (notes / "note.txt").write_text("hello world some content here " * 20)
+        client = self._client(monkeypatch, tmp_path)
+        resp = client.post("/v1/memory/index", json={"path": str(notes)})
+        assert resp.status_code == 200 and resp.json()["chunks_indexed"] >= 1
+        assert client.get("/v1/memory/stats").json()["entries"] >= 1
 
-    def test_config_reports_unavailable(self, monkeypatch):
-        client = self._client(monkeypatch)
-        resp = client.get("/v1/memory/config")
-        assert resp.status_code == 200
-        data = resp.json()
-        # Must not falsely report a healthy backend when none could be built.
-        assert data["available"] is False
-        assert "openjarvis_rust" in (data["detail"] or "")
+    def test_config_reports_it_working(self, monkeypatch, tmp_path):
+        data = self._client(monkeypatch, tmp_path).get("/v1/memory/config").json()
+        assert data["available"] is True and data["detail"] is None
 
 
 class TestBudgetRoutes:
@@ -266,7 +263,7 @@ class TestMetricsRoute:
         machine's real telemetry database and makes any other response a
         regression rather than accepting all possible production states.
         """
-        monkeypatch.setenv("OPENJARVIS_HOME", str(tmp_path))
+        monkeypatch.setenv("TRINITY_HOME", str(tmp_path))
 
         client = TestClient(_make_app())
         resp = client.get("/metrics")
@@ -286,10 +283,10 @@ class TestMetricsRoute:
         """
         import time
 
-        from ultron.core.types import TelemetryRecord
-        from ultron.telemetry.store import TelemetryStore
+        from trinity.core.types import TelemetryRecord
+        from trinity.telemetry.store import TelemetryStore
 
-        monkeypatch.setenv("OPENJARVIS_HOME", str(tmp_path))
+        monkeypatch.setenv("TRINITY_HOME", str(tmp_path))
 
         db_path = tmp_path / "telemetry.db"
         store = TelemetryStore(db_path)
@@ -311,16 +308,16 @@ class TestMetricsRoute:
         resp = client.get("/metrics")
         assert resp.status_code == 200
         assert "No metrics available" not in resp.text
-        assert "openjarvis_requests_total 1" in resp.text
-        assert "openjarvis_tokens_total 15" in resp.text
-        assert "openjarvis_latency_avg_ms 2000" in resp.text
+        assert "trinity_requests_total 1" in resp.text
+        assert "trinity_tokens_total 15" in resp.text
+        assert "trinity_latency_avg_ms 2000" in resp.text
 
     def test_metrics_endpoint_empty_db_no_division_by_zero(self, tmp_path, monkeypatch):
         """An existing but empty telemetry.db (total_calls=0) must not
         raise ZeroDivisionError when computing average latency."""
-        from ultron.telemetry.store import TelemetryStore
+        from trinity.telemetry.store import TelemetryStore
 
-        monkeypatch.setenv("OPENJARVIS_HOME", str(tmp_path))
+        monkeypatch.setenv("TRINITY_HOME", str(tmp_path))
 
         db_path = tmp_path / "telemetry.db"
         TelemetryStore(db_path).close()  # creates the schema, no records
@@ -329,14 +326,14 @@ class TestMetricsRoute:
         resp = client.get("/metrics")
         assert resp.status_code == 200
         assert "No metrics available" not in resp.text
-        assert "openjarvis_requests_total 0" in resp.text
-        assert "openjarvis_latency_avg_ms 0" in resp.text
+        assert "trinity_requests_total 0" in resp.text
+        assert "trinity_latency_avg_ms 0" in resp.text
 
     def test_metrics_endpoint_uses_active_app_telemetry_path(self, tmp_path):
         import time
 
-        from ultron.core.types import TelemetryRecord
-        from ultron.telemetry.store import TelemetryStore
+        from trinity.core.types import TelemetryRecord
+        from trinity.telemetry.store import TelemetryStore
 
         db_path = tmp_path / "runtime" / "custom-telemetry.sqlite"
         store = TelemetryStore(db_path)
@@ -361,9 +358,9 @@ class TestMetricsRoute:
         resp = TestClient(app).get("/metrics")
 
         assert resp.status_code == 200
-        assert "openjarvis_requests_total 1" in resp.text
-        assert "openjarvis_tokens_total 7" in resp.text
-        assert "openjarvis_latency_avg_ms 500" in resp.text
+        assert "trinity_requests_total 1" in resp.text
+        assert "trinity_tokens_total 7" in resp.text
+        assert "trinity_latency_avg_ms 500" in resp.text
 
 
 class TestSkillRoutes:

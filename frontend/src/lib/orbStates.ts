@@ -1,5 +1,5 @@
 /**
- * Ultron's v3 neural orb: which state it shows and the per-state look.
+ * Trinity's v3 neural orb: which state it shows and the per-state look.
  *
  * The orb blends between ten states. Each state is a row of 16 numbers (the
  * same table the reference renders were made from); the renderer eases the
@@ -82,6 +82,7 @@ export class OrbParams {
 // ASCII record separator (\x1e), one JSON object, newline.
 
 export type OrbEvent =
+  | { type: 'typed' }
   | { type: 'effort'; level: Effort; round?: number }
   | { type: 'tool'; name: string; phase: 'start' | 'end' }
   | { type: 'error' };
@@ -116,7 +117,7 @@ export function splitStatusFrames(chunk: string): { text: string; events: OrbEve
 }
 
 // ---------------------------------------------------------------- preview tour
-// Open the HUD as /ultron?orbdemo to watch every state in turn (the reference
+// Open the HUD as /trinity?orbdemo to watch every state in turn (the reference
 // loop's order and timing), with a made-up voice for listening and speaking.
 
 export const DEMO_TOUR: ReadonlyArray<readonly [OrbState, number]> = [

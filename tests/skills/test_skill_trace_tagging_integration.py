@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import json
 
-from ultron.core.events import EventBus
-from ultron.core.types import StepType, ToolCall, ToolResult
-from ultron.skills.executor import SkillExecutor
-from ultron.skills.tool_adapter import SkillTool
-from ultron.skills.types import SkillManifest
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from trinity.core.events import EventBus
+from trinity.core.types import StepType, ToolCall, ToolResult
+from trinity.skills.executor import SkillExecutor
+from trinity.skills.tool_adapter import SkillTool
+from trinity.skills.types import SkillManifest
+from trinity.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 
 class TestSkillTraceTaggingEndToEnd:
@@ -33,7 +33,7 @@ class TestSkillTraceTaggingEndToEnd:
             nonlocal captured_metadata
             captured_metadata = event.data.get("metadata", {})
 
-        from ultron.core.events import EventType
+        from trinity.core.events import EventType
 
         bus.subscribe(EventType.TOOL_CALL_END, _on_tool_end)
 
@@ -42,7 +42,7 @@ class TestSkillTraceTaggingEndToEnd:
             name="research-skill",
             description="x",
             markdown_content="Just instructions.",
-            metadata={"openjarvis": {"source": "hermes"}},
+            metadata={"trinity": {"source": "hermes"}},
         )
         skill_executor = SkillExecutor(ToolExecutor([], bus=bus))
         skill_tool = SkillTool(manifest, skill_executor)
@@ -61,7 +61,7 @@ class TestSkillTraceTaggingEndToEnd:
 
     def test_trace_collector_writes_metadata_to_step(self) -> None:
         """A real TraceCollector populates TraceStep.metadata from the event."""
-        from ultron.traces.collector import TraceCollector
+        from trinity.traces.collector import TraceCollector
 
         bus = EventBus(record_history=True)
 
@@ -70,7 +70,7 @@ class TestSkillTraceTaggingEndToEnd:
             name="my-skill",
             description="x",
             markdown_content="Body",
-            metadata={"openjarvis": {"source": "openclaw"}},
+            metadata={"trinity": {"source": "openclaw"}},
         )
         skill_executor = SkillExecutor(ToolExecutor([], bus=bus))
         skill_tool = SkillTool(manifest, skill_executor)
@@ -81,7 +81,7 @@ class TestSkillTraceTaggingEndToEnd:
             agent_id = "stub"
 
             def run(self, query, context=None, **kwargs):
-                from ultron.agents._stubs import AgentResult
+                from trinity.agents._stubs import AgentResult
 
                 tool_executor.execute(
                     ToolCall(
@@ -147,7 +147,7 @@ class TestEventMetadataIsJsonSafe:
     """
 
     def test_event_metadata_excludes_non_json_objects(self):
-        from ultron.core.events import EventType
+        from trinity.core.events import EventType
 
         bus = EventBus(record_history=True)
         captured: dict = {}
@@ -180,7 +180,7 @@ class TestEventMetadataIsJsonSafe:
 
     def test_skill_metadata_still_present_after_filtering(self):
         """The JSON-safe filter must NOT drop legitimate skill metadata."""
-        from ultron.core.events import EventType
+        from trinity.core.events import EventType
 
         bus = EventBus(record_history=True)
         captured: dict = {}
@@ -195,7 +195,7 @@ class TestEventMetadataIsJsonSafe:
             name="my-skill",
             description="x",
             markdown_content="Body",
-            metadata={"openjarvis": {"source": "hermes"}},
+            metadata={"trinity": {"source": "hermes"}},
         )
         skill_executor = SkillExecutor(ToolExecutor([], bus=bus))
         skill_tool = SkillTool(manifest, skill_executor)

@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "Route queries to the cheapest capable model "
-            "using Ultron learning/routing."
+            "using Trinity learning/routing."
         ),
     )
     parser.add_argument(
@@ -61,25 +61,25 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        from ultron import Ultron
-        from ultron.learning.routing.router import (
+        from trinity import Trinity
+        from trinity.learning.routing.router import (
             HeuristicRouter,
             build_routing_context,
         )
     except ImportError:
         print(
-            "Error: openjarvis is not installed. "
+            "Error: trinity is not installed. "
             "Install it with:  uv sync --extra dev",
             file=sys.stderr,
         )
         sys.exit(1)
 
-    # Initialize Ultron to discover available models
+    # Initialize Trinity to discover available models
     try:
-        j = Ultron(engine_key=args.engine)
+        j = Trinity(engine_key=args.engine)
     except Exception as exc:
         print(
-            f"Error: could not initialize Ultron -- {exc}\n\n"
+            f"Error: could not initialize Trinity -- {exc}\n\n"
             "Make sure your engine is running. For Ollama:\n"
             "  ollama serve\n"
             "  ollama pull qwen3:8b\n\n"
@@ -111,7 +111,7 @@ def main() -> None:
 
     # Select the model using the chosen strategy
     if args.strategy == "bandit":
-        from ultron.learning.routing.learned_router import LearnedRouterPolicy
+        from trinity.learning.routing.learned_router import LearnedRouterPolicy
 
         router = LearnedRouterPolicy()
         selected_model = router.select_model(context)

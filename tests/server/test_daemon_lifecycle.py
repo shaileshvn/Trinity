@@ -9,8 +9,8 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from ultron.cli import daemon_cmd
-from ultron.server.daemon import DaemonServer, run_server
+from trinity.cli import daemon_cmd
+from trinity.server.daemon import DaemonServer, run_server
 
 
 @pytest.fixture

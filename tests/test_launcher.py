@@ -1,10 +1,10 @@
-"""Start Ultron.cmd's launcher: its checks, and how it reads the app starting up."""
+"""Start Trinity.cmd's launcher: its checks, and how it reads the app starting up."""
 
 from __future__ import annotations
 
 import pytest
 
-from ultron import first_run, launcher
+from trinity import first_run, launcher
 
 
 @pytest.fixture(autouse=True)
@@ -18,17 +18,17 @@ def texts(checks):
 
 
 def test_provider_without_its_key_warns():
-    found = launcher.check_ai({"ULTRON_PROVIDER": "nvidia"})
+    found = launcher.check_ai({"TRINITY_PROVIDER": "nvidia"})
     assert (False, "NVIDIA_API_KEY is empty: cloud answers will fail") in texts(found)
 
 
 def test_provider_with_its_key_is_fine():
-    found = launcher.check_ai({"ULTRON_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
+    found = launcher.check_ai({"TRINITY_PROVIDER": "nvidia", "NVIDIA_API_KEY": "k"})
     assert all(c.ok for c in found)
 
 
 def test_unknown_provider_warns():
-    assert not launcher.check_ai({"ULTRON_PROVIDER": "nope"})[0].ok
+    assert not launcher.check_ai({"TRINITY_PROVIDER": "nope"})[0].ok
 
 
 def test_no_provider_and_no_omniroute_means_local_only(monkeypatch):
@@ -65,7 +65,7 @@ def test_saved_ollama_and_models_are_checked(ollama):
     keys = {
         "OLLAMA_HOST": "http://192.168.1.20:11434",
         "OMNIROUTE_LOCAL_FALLBACK": "coder:7b",
-        "ULTRON_VISION_MODEL": "qwen3.5:2b",
+        "TRINITY_VISION_MODEL": "qwen3.5:2b",
     }
     assert texts(launcher.check_local(keys)) == [
         (True, "Ollama at http://192.168.1.20:11434"),
@@ -102,12 +102,12 @@ class Proc:
 
 
 def line(level, msg):
-    return f"2026-12-20 20:00:00,000 {level} ultron.desktop: {msg}\n"
+    return f"2026-12-20 20:00:00,000 {level} trinity.desktop: {msg}\n"
 
 
 def test_follow_succeeds_once_the_server_and_mic_are_up(tmp_path, monkeypatch):
     log = tmp_path / "desktop.log"
-    log.write_text(line("INFO", "Starting Ultron server") + line("INFO", "Ears ready"))
+    log.write_text(line("INFO", "Starting Trinity server") + line("INFO", "Ears ready"))
     monkeypatch.setattr(launcher, "server_up", lambda port=8000: True)
     assert launcher.follow(Proc(), log, 0) is True
 
@@ -115,7 +115,7 @@ def test_follow_succeeds_once_the_server_and_mic_are_up(tmp_path, monkeypatch):
 def test_follow_fails_on_the_apps_error(tmp_path, monkeypatch):
     log = tmp_path / "desktop.log"
     log.write_text(
-        line("ERROR", "Ultron isn't running: The Ultron server didn't start")
+        line("ERROR", "Trinity isn't running: The Trinity server didn't start")
     )
     monkeypatch.setattr(launcher, "server_up", lambda port=8000: False)
     assert launcher.follow(Proc(), log, 0) is False
@@ -148,8 +148,8 @@ def test_say_prints_a_line(capsys):
 
 
 def test_custom_provider_without_its_address_warns():
-    found = launcher.check_ai({"ULTRON_PROVIDER": "custom", "ULTRON_API_KEY": "k"})
-    assert (False, "ULTRON_API_BASE is empty for 'custom'") in texts(found)
+    found = launcher.check_ai({"TRINITY_PROVIDER": "custom", "TRINITY_API_KEY": "k"})
+    assert (False, "TRINITY_API_BASE is empty for 'custom'") in texts(found)
 
 
 def test_installed_omniroute_is_the_ai_without_a_provider(monkeypatch):
@@ -161,8 +161,8 @@ def test_install_check_finds_missing_packages_and_node(tmp_path, monkeypatch):
     monkeypatch.setattr(launcher, "ROOT", tmp_path)
     monkeypatch.setattr(launcher.shutil, "which", lambda name: None)
     found = texts(launcher.check_install())
-    assert (False, "The Ultron window's packages aren't installed") in found
-    assert (False, "Node.js isn't on PATH: the Ultron window can't open") in found
+    assert (False, "The Trinity window's packages aren't installed") in found
+    assert (False, "Node.js isn't on PATH: the Trinity window can't open") in found
 
 
 def test_install_check_is_quiet_when_all_is_there(tmp_path, monkeypatch):
@@ -206,11 +206,11 @@ class FakeProcess:
         self.terminated = True
 
 
-def test_desktop_processes_are_only_ultrons_app_and_not_this_launcher(monkeypatch):
+def test_desktop_processes_are_only_trinitys_app_and_not_this_launcher(monkeypatch):
     import psutil
 
-    tray = FakeProcess(11, ["pythonw", "-m", "ultron.ultron_desktop", "--open"])
-    this_launcher = FakeProcess(launcher.os.getpid(), ["x", "ultron.ultron_desktop"])
+    tray = FakeProcess(11, ["pythonw", "-m", "trinity.trinity_desktop", "--open"])
+    this_launcher = FakeProcess(launcher.os.getpid(), ["x", "trinity.trinity_desktop"])
     other_app = FakeProcess(12, ["notepad.exe"])
     no_cmdline = FakeProcess(13, None)
     unreadable_cmdline = FakeProcess(14, [None])  # " ".join raises TypeError
@@ -226,7 +226,7 @@ def test_stop_ends_each_copy_and_its_children(monkeypatch):
     import psutil
 
     child = FakeProcess(2, ["vite"])
-    tray = FakeProcess(1, ["ultron.ultron_desktop"], children=[child])
+    tray = FakeProcess(1, ["trinity.trinity_desktop"], children=[child])
     waited = []
     monkeypatch.setattr(
         psutil, "wait_procs", lambda procs, timeout: waited.extend(procs)
@@ -243,7 +243,7 @@ def test_stop_skips_a_copy_that_already_exited(monkeypatch):
             raise psutil.NoSuchProcess(self.pid)
 
     monkeypatch.setattr(psutil, "wait_procs", lambda procs, timeout: None)
-    launcher.stop([ExitedProcess(1, ["ultron.ultron_desktop"])])  # no error
+    launcher.stop([ExitedProcess(1, ["trinity.trinity_desktop"])])  # no error
 
 
 def test_listening_ports_finds_an_open_port_quickly():
@@ -273,7 +273,7 @@ def test_server_up_asks_only_listening_ports(monkeypatch):
     def fake_get(url, timeout):
         asked_urls.append(url)
         if ":8001/" in url:
-            raise launcher.httpx.ConnectError("not ultron")
+            raise launcher.httpx.ConnectError("not trinity")
         return Health()
 
     monkeypatch.setattr(launcher.httpx, "get", fake_get)
@@ -298,7 +298,7 @@ def clock(monkeypatch):
 def test_wait_for_start_waits_for_a_copy_that_is_starting(clock, monkeypatch):
     answers = iter([False, False, True])
     monkeypatch.setattr(launcher, "server_up", lambda: next(answers))
-    starting = FakeProcess(1, ["ultron.ultron_desktop"], started=clock["s"] - 5)
+    starting = FakeProcess(1, ["trinity.trinity_desktop"], started=clock["s"] - 5)
     assert launcher.wait_for_start([starting]) is True
 
 
@@ -346,7 +346,7 @@ def test_start_app_runs_the_desktop_app_hidden_and_detached(monkeypatch):
     )
     launcher.start_app()
     ((cmd, kw),) = started_commands
-    assert cmd[1:] == ["-m", "ultron.ultron_desktop", "--open"]
+    assert cmd[1:] == ["-m", "trinity.trinity_desktop", "--open"]
     assert kw["stdin"] is launcher.subprocess.DEVNULL
 
 
@@ -376,8 +376,8 @@ def test_follow_shows_progress_ports_and_warnings(tmp_path, monkeypatch, printed
     log = tmp_path / "desktop.log"
     log.write_text(
         "not a log line\n"
-        + line("INFO", "Default ports are used; Ultron uses API 8001, HUD 5174")
-        + line("INFO", "Starting Ultron server")
+        + line("INFO", "Default ports are used; Trinity uses API 8001, HUD 5174")
+        + line("INFO", "Starting Trinity server")
         + line("WARNING", "OmniRoute didn't start")
         + line("ERROR", "Something else went wrong")
         + line("INFO", "Ears ready")
@@ -390,11 +390,11 @@ def test_follow_shows_progress_ports_and_warnings(tmp_path, monkeypatch, printed
     assert asked_ports == [8001]
     assert printed == [
         "  Ports taken by another app: using 8001 and 5174",
-        "  Starting the Ultron server...",
+        "  Starting the Trinity server...",
         "  [!] OmniRoute didn't start",
         "  [X] Something else went wrong",
         "  Microphone ready.",
-        "  The Ultron server is up.",
+        "  The Trinity server is up.",
     ]
 
 
@@ -411,7 +411,7 @@ def test_follow_gives_up_after_the_start_timeout(tmp_path, monkeypatch, clock, p
     log.write_text("")
     monkeypatch.setattr(launcher, "server_up", lambda port=8000: False)
     assert launcher.follow(Proc(), log, 0) is False
-    assert printed[-1] == "  [X] Ultron didn't come up within 4 minutes."
+    assert printed[-1] == "  [X] Trinity didn't come up within 4 minutes."
 
 
 def test_show_log_tail_prints_the_last_15_lines(tmp_path, printed):
@@ -487,10 +487,10 @@ def start(monkeypatch, tmp_path):
     return state
 
 
-def test_main_starts_ultron(start, printed):
+def test_main_starts_trinity(start, printed):
     assert launcher.main([]) == 0
     assert start["app_starts"] == 1
-    assert printed[-2].startswith("[OK] Ultron is running")
+    assert printed[-2].startswith("[OK] Trinity is running")
 
 
 def test_main_with_no_start_only_checks(start):
@@ -551,18 +551,18 @@ def test_a_copy_that_wont_stop_is_reported(start, printed):
 def test_main_reports_an_app_that_cant_start(start, printed):
     start["start_error"] = OSError("no pythonw")
     assert launcher.main([]) == 1
-    assert printed[-1] == "[X] Couldn't start Ultron: no pythonw"
+    assert printed[-1] == "[X] Couldn't start Trinity: no pythonw"
 
 
 def test_main_reports_a_failed_start_with_the_log(start, tmp_path, printed):
     (tmp_path / "desktop.log").write_text("")
     start["follow_result"] = False
     assert launcher.main([]) == 1
-    assert "Ultron didn't start." in printed[-2]
+    assert "Trinity didn't start." in printed[-2]
 
 
-def test_start_ultron_cmd_runs_the_module(monkeypatch, tmp_path):
-    """`python -m ultron.launcher` is what Start Ultron.cmd runs."""
+def test_start_trinity_cmd_runs_the_module(monkeypatch, tmp_path):
+    """`python -m trinity.launcher` is what Start Trinity.cmd runs."""
     import runpy
     import warnings
 
@@ -574,5 +574,5 @@ def test_start_ultron_cmd_runs_the_module(monkeypatch, tmp_path):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)  # already imported: expected
         with pytest.raises(SystemExit) as exit_info:
-            runpy.run_module("ultron.launcher", run_name="__main__")
+            runpy.run_module("trinity.launcher", run_name="__main__")
     assert exit_info.value.code == 0

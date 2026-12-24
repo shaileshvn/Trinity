@@ -6,8 +6,17 @@ import { StreamingDots } from './StreamingDots';
 import { useAppStore } from '../../lib/store';
 import { shouldAutoplayFinishedReply, useTtsStore } from '../../lib/tts';
 import { stripThinkTags } from '../../lib/message-text';
-import { Sparkles, PanelRightOpen, PanelRightClose, Database, MessageSquare, X } from 'lucide-react';
-import { listConnectors } from '../../lib/connectors-api';
+import { AudioLines, FileText, FolderOpen, MessageCircle, Monitor, PanelRightClose, PanelRightOpen, TrendingUp, Globe } from 'lucide-react';
+
+/** Things she can really do, one of each kind. */
+const STARTS = [
+  { icon: TrendingUp, what: 'YouTube', say: 'Find 10 trending videos on space' },
+  { icon: FileText, what: 'Scripts', say: 'Write a 60 second video script on black holes in Hindi' },
+  { icon: Monitor, what: 'Your PC', say: 'Open Notepad and type Hello from Trinity' },
+  { icon: MessageCircle, what: 'WhatsApp', say: 'Send a WhatsApp message to ' },
+  { icon: FolderOpen, what: 'Files', say: 'Find my newest PDF' },
+  { icon: Globe, what: 'The web', say: 'What is in the news about AI today?' },
+];
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -87,15 +96,7 @@ export function ChatArea() {
   }, [activeId, messages, streamState.isStreaming, isCurrentChatStreaming, voiceOutputEnabled, voiceAutoplay]);
   const currentStreamContent = isCurrentChatStreaming ? streamState.content : '';
 
-  // Check if any data sources are connected
-  const [hasConnectedSources, setHasConnectedSources] = useState<boolean | null>(null);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
-
-  useEffect(() => {
-    listConnectors()
-      .then((list) => setHasConnectedSources(list.some((c) => c.connected)))
-      .catch(() => setHasConnectedSources(null));
-  }, []);
+  const conversationTitle = useAppStore((st) => st.conversations.find((c) => c.id === st.activeId)?.title ?? '');
 
   useEffect(() => {
     // Sending a message always pins the view to the bottom, even if the
@@ -134,97 +135,36 @@ export function ChatArea() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Toggle bar */}
-      <div className="flex items-center justify-end px-3 py-1.5 shrink-0">
-        <button
-          onClick={toggleSystemPanel}
-          className="p-1.5 rounded-md transition-colors cursor-pointer"
-          style={{ color: 'var(--color-text-tertiary)' }}
-          title={`${systemPanelOpen ? 'Hide' : 'Show'} system panel (${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}+I)`}
-        >
-          <PanelIcon size={16} />
+      <div className="sh-bar">
+        <span>{messages.length ? conversationTitle : ''}</span>
+        <button className="sh-icon" onClick={toggleSystemPanel} aria-label={systemPanelOpen ? 'Hide side panel' : 'Show side panel'} title="Side panel (Ctrl+I)">
+          <PanelIcon size={18} />
         </button>
       </div>
-
-      {/* Data sources banner */}
-      {hasConnectedSources === false && !bannerDismissed && (
-        <div
-          className="mx-4 mb-2 flex items-center gap-3 px-4 py-3 rounded-lg text-sm shrink-0"
-          style={{
-            background: 'var(--color-accent-subtle)',
-            border: '1px solid var(--color-border)',
-          }}
-        >
-          <Database size={16} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
-          <span style={{ color: 'var(--color-text-secondary)', flex: 1 }}>
-            Connect your data sources (Gmail, iMessage, Slack, etc.) to get personalized answers.
-          </span>
-          <button
-            onClick={() => navigate('/data-sources')}
-            className="px-3 py-1 rounded text-xs font-medium cursor-pointer"
-            style={{ background: 'var(--color-accent)', color: 'var(--color-on-accent)', border: 'none' }}
-          >
-            Connect
-          </button>
-          <button
-            onClick={() => setBannerDismissed(true)}
-            className="p-1 rounded cursor-pointer"
-            style={{ color: 'var(--color-text-tertiary)', background: 'transparent', border: 'none' }}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
       <div
         ref={listRef}
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto"
       >
         {isEmpty ? (
-          <div className="flex flex-col items-center justify-center h-full px-4">
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
-              style={{ background: 'var(--color-accent-subtle)', color: 'var(--color-accent)' }}
-            >
-              <Sparkles size={24} />
-            </div>
-            <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              {getGreeting()}
-            </h2>
-            <p className="text-sm text-center max-w-sm mb-6" style={{ color: 'var(--color-text-secondary)' }}>
-              Ask anything. Your AI runs locally — private, fast, and always available.
-            </p>
-
-            {/* Quick action hints */}
-            <div className="flex gap-3">
-              <button
-                onClick={() => navigate('/data-sources')}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs cursor-pointer transition-colors"
-                style={{
-                  background: 'var(--color-bg-secondary)',
-                  border: '1px solid var(--color-border)',
-                  color: 'var(--color-text-secondary)',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-accent)')}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--color-border)')}
-              >
-                <Database size={14} style={{ color: 'var(--color-accent)' }} />
-                Connect Data Sources
-              </button>
-              <button
-                onClick={() => { navigate('/data-sources'); setTimeout(() => window.dispatchEvent(new CustomEvent('switch-tab', { detail: 'messaging' })), 100); }}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs cursor-pointer transition-colors"
-                style={{
-                  background: 'var(--color-bg-secondary)',
-                  border: '1px solid var(--color-border)',
-                  color: 'var(--color-text-secondary)',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--color-accent)')}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--color-border)')}
-              >
-                <MessageSquare size={14} style={{ color: 'var(--color-accent)' }} />
-                Set Up Messaging Channels
-              </button>
+          <div className="sh-empty">
+            <button className="sh-core" onClick={() => navigate('/trinity')} aria-label="Open Trinity live, to talk with her">
+              <svg viewBox="-100 -100 200 200" aria-hidden>
+                <g className="sh-r1"><circle r="94" strokeDasharray="2 7" /></g>
+                <g className="sh-r2"><circle r="80" strokeDasharray="110 60" strokeWidth="2" /></g>
+                <g className="sh-r3"><circle r="66" strokeDasharray="34 18" strokeWidth="4" className="sh-amber" /></g>
+                <circle r="50" strokeWidth="1" />
+              </svg>
+              <AudioLines size={34} />
+            </button>
+            <h1>{getGreeting()}. What shall I do?</h1>
+            <p>Type below, or press the ring to talk with me live.</p>
+            <div className="sh-starts">
+              {STARTS.map((s) => (
+                <button key={s.say} onClick={() => window.dispatchEvent(new CustomEvent('trinity-draft', { detail: s.say }))}>
+                  <s.icon size={18} /><b>{s.what}</b><span>{s.say}</span>
+                </button>
+              ))}
             </div>
           </div>
         ) : (

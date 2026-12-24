@@ -9,7 +9,7 @@ const said = (s: string, linked = false) => parseCommand(s, linked, NOW);
 
 it.each([
   ['Open WhatsApp.', { action: 'open', text: 'WhatsApp' }],
-  ['hey Ultron, can you open the camera app please', { action: 'open', text: 'camera' }],
+  ['hey Trinity, can you open the camera app please', { action: 'open', text: 'camera' }],
   ['open माय जियो', { action: 'open', text: 'माय जियो' }],
   ['open settings', { action: 'settings', text: 'main' }],
   ['open Wi-Fi settings', { action: 'settings', text: 'wifi' }],

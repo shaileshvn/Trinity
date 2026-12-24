@@ -1,0 +1,24 @@
+{
+  "code": "hi",
+  "name": "Hindi",
+  "script": "[\u0900-\u097f]",
+  "tts_voice": "hi-IN-SwaraNeural",
+  "yes": "haan?|ha|ji|haan ji|ji haan|(haan )?kar do|haan karo|(message |msg )?bhej( do|o| dijiye)?|haan bhej( do)?|send kar do",
+  "yes_and": "haan?",
+  "no": "mat|nahin?|rehne do",
+  "remember": "yaad rakh(o|na|lo|iye)?",
+  "forget": "bh(oo|u)l( jao|o|na)?",
+  "remind": "yaad dila(o|na|do|dena|iye)?",
+  "latin_words": [
+    "hai", "hain", "tha", "thi", "nahi", "nahin", "kya", "kyun", "kyon", "haan", "aur",
+    "toh", "bhi", "abhi", "kuch", "koi", "baat", "kar", "karo", "karna", "karenge",
+    "karunga", "raha", "rahi", "rahe", "gaya", "gayi", "bolo", "batao", "theek", "thik",
+    "accha", "acha", "aap", "tum", "mujhe", "aapka", "aapki", "aapko", "kaise", "kaisa",
+    "kab", "kahan", "yeh", "woh", "mein", "ka", "ki", "ke", "ko", "se", "ne", "lekin",
+    "kyunki", "bahut", "zyada", "thoda", "thodi", "chahiye", "sakta", "sakte", "hoga",
+    "hogi", "baad", "pehle", "aaj", "kal",
+    "kaun", "kisne", "tumhe", "tumhen", "tumko", "tumhara", "tumhari", "aapne", "malik",
+    "banaya", "mera", "meri", "mere", "naam", "kitna", "kitne", "kitni", "hum", "hamara"
+  ],
+  "checked_by": "original phrases moved unchanged from the code that shipped before language packs; the ones added for Trinity still need a Hindi speaker's check"
+}

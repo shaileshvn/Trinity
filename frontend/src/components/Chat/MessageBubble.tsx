@@ -11,6 +11,7 @@ import { ToolCallCard } from './ToolCallCard';
 import { ResearchTimeline } from './ResearchTimeline';
 import { rehypeCitations } from '../../lib/rehype-citations';
 import { XRayFooter } from './XRayFooter';
+import { TRINITY } from '../../lib/models';
 import { SpeakMessageButton } from './SpeakMessageButton';
 import type { ChatMessage } from '../../types';
 import { stripThinkTags } from '../../lib/message-text';
@@ -196,11 +197,10 @@ export function MessageBubble({ message, isLive = false }: Props) {
           <SpeakMessageButton messageId={message.id} content={cleanContent} />
         )}
       </div>
-      <XRayFooter
-        usage={message.usage}
-        telemetry={message.telemetry}
-        isResearch={message.isResearch}
-      />
+      {/* numbers about the model: only for the other models, where they mean something */}
+      {message.telemetry && message.telemetry.model_id !== TRINITY && !message.isResearch && (
+        <XRayFooter usage={message.usage} telemetry={message.telemetry} isResearch={message.isResearch} />
+      )}
     </div>
   );
 }

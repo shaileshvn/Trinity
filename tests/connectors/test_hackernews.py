@@ -6,13 +6,13 @@ from unittest.mock import patch
 
 import pytest
 
-from ultron.connectors._stubs import Document
-from ultron.core.registry import ConnectorRegistry
+from trinity.connectors._stubs import Document
+from trinity.core.registry import ConnectorRegistry
 
 
 def test_hackernews_registered():
     """HackerNewsConnector is discoverable via ConnectorRegistry."""
-    from ultron.connectors.hackernews import HackerNewsConnector
+    from trinity.connectors.hackernews import HackerNewsConnector
 
     ConnectorRegistry.register_value("hackernews", HackerNewsConnector)
     assert ConnectorRegistry.contains("hackernews")
@@ -74,7 +74,7 @@ _STORY_ITEMS = {
 
 @pytest.fixture()
 def connector():
-    from ultron.connectors.hackernews import HackerNewsConnector
+    from trinity.connectors.hackernews import HackerNewsConnector
 
     return HackerNewsConnector()
 
@@ -91,11 +91,11 @@ def test_sync_yields_top_five(connector):
 
     with (
         patch(
-            "ultron.connectors.hackernews._hn_top_story_ids",
+            "trinity.connectors.hackernews._hn_top_story_ids",
             return_value=_TOP_STORY_IDS,
         ),
         patch(
-            "ultron.connectors.hackernews._hn_item",
+            "trinity.connectors.hackernews._hn_item",
             side_effect=mock_item,
         ),
     ):

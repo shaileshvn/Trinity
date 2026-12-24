@@ -823,7 +823,7 @@ export function SyncStatusDisplay({
       </div>
       {hasSynced && connectorId === 'slack' && (
         <div style={{ fontSize: 10, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
-          Tip: invite the bot to channels with /invite @Ultron, then re-sync
+          Tip: invite the bot to channels with /invite @Trinity, then re-sync
         </div>
       )}
       {syncError && (
@@ -834,6 +834,15 @@ export function SyncStatusDisplay({
     </div>
   );
 }
+
+const ON_A_MAC = /mac/i.test(navigator.platform);
+const MAC_ONLY = /^(apple_|imessage$)/;
+// What the sources without a setup page are, in a line.
+const ABOUT: Record<string, string> = {
+  hackernews: 'The 5 top stories on Hacker News, a tech news site. Needs no sign-in, so it is always on. Only the morning digest uses it.',
+  news_rss: 'Headlines from news feeds you choose, for the morning digest.',
+  weather: 'The forecast for your city, for the morning digest.',
+};
 
 function DataSourcesSection() {
   const cachedConnectors = useAppStore((s) => s.cachedConnectors);
@@ -1019,7 +1028,7 @@ function DataSourcesSection() {
   // disclosure when the card is expanded. If both happen to be connected,
   // keep whichever has more indexed chunks so the active source still
   // surfaces its sync state.
-  const unifiedConnectors = (() => {
+  const everyConnector = (() => {
     const gmail = connectors.find((c) => c.connector_id === 'gmail');
     const gmailImap = connectors.find((c) => c.connector_id === 'gmail_imap');
     if (!gmail || !gmailImap) return connectors;
@@ -1036,8 +1045,11 @@ function DataSourcesSection() {
     // Neither connected — show only the IMAP card as the default flow.
     return connectors.filter((c) => c.connector_id !== 'gmail');
   })();
+  // Apple's own apps keep their data on a Mac: on Windows these could never connect.
+  const unifiedConnectors = ON_A_MAC ? everyConnector : everyConnector.filter((c) => !MAC_ONLY.test(c.connector_id));
 
   const connected = unifiedConnectors.filter((c) => c.connected);
+  // (below: only what can work on this computer)
   const notConnectedBase = unifiedConnectors.filter((c) => !c.connected);
   // Always show the upload card in the not-connected list (it has no backend connector)
   const uploadEntry = { connector_id: 'upload', display_name: 'Upload / Paste', connected: false, chunks: 0, auth_type: 'local' };
@@ -1104,6 +1116,9 @@ function DataSourcesSection() {
                     <div className="font-semibold" style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
                       {meta?.display_name ?? c.display_name}
                     </div>
+                    {ABOUT[c.connector_id] && (
+                      <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: '2px 0 4px', maxWidth: '62ch' }}>{ABOUT[c.connector_id]}</p>
+                    )}
                     <SyncStatusDisplay
                       chunks={c.chunks}
                       sync={sync}
@@ -1355,11 +1370,11 @@ const MESSAGING_CHANNELS: MessagingChannelConfig[] = [
     setupSteps: [
       '1. Go to api.slack.com/apps \u2192 click "Create New App" \u2192 choose "From an app manifest"',
       '2. Select your workspace. When asked for the manifest format, choose JSON. Then paste the manifest below (click "Copy" to copy it):',
-      'COPYABLE:{"display_information":{"name":"Ultron"},"features":{"app_home":{"home_tab_enabled":true,"messages_tab_enabled":true,"messages_tab_read_only_enabled":false},"bot_user":{"display_name":"Ultron","always_online":true}},"oauth_config":{"scopes":{"bot":["chat:write","im:write","im:read","im:history","mpim:read","mpim:history","users:read","channels:read","channels:history","channels:join","groups:read","groups:history","app_mentions:read"]}},"settings":{"event_subscriptions":{"bot_events":["message.im"]},"socket_mode_enabled":true}}',
+      'COPYABLE:{"display_information":{"name":"Trinity"},"features":{"app_home":{"home_tab_enabled":true,"messages_tab_enabled":true,"messages_tab_read_only_enabled":false},"bot_user":{"display_name":"Trinity","always_online":true}},"oauth_config":{"scopes":{"bot":["chat:write","im:write","im:read","im:history","mpim:read","mpim:history","users:read","channels:read","channels:history","channels:join","groups:read","groups:history","app_mentions:read"]}},"settings":{"event_subscriptions":{"bot_events":["message.im"]},"socket_mode_enabled":true}}',
       '3. Click "Next" \u2192 review the summary \u2192 click "Create". Then go to "Install App" in the left sidebar \u2192 click "Install to Workspace" \u2192 click "Allow"',
       '4. In the left sidebar, click "OAuth & Permissions". Copy the "Bot User OAuth Token" (starts with xoxb-...)',
       '5. In the left sidebar, click "Basic Information" \u2192 scroll to "App-Level Tokens" \u2192 click "Generate Token and Scopes" \u2192 name it "socket" \u2192 click "Add Scope" \u2192 select "connections:write" \u2192 click "Generate" \u2192 copy the token (starts with xapp-...)',
-      '6. (Optional) Still in "Basic Information", scroll to "Display Information" \u2192 upload the Ultron icon as the app icon',
+      '6. (Optional) Still in "Basic Information", scroll to "Display Information" \u2192 upload the Trinity icon as the app icon',
       '7. Paste both tokens below and click Connect',
     ],
     fields: [
@@ -1367,7 +1382,7 @@ const MESSAGING_CHANNELS: MessagingChannelConfig[] = [
       { key: 'app_token', label: 'App Token', placeholder: 'xapp-...', type: 'password', required: true },
     ],
     activeLabel: () => 'Connected to Slack',
-    howToUse: () => 'Open Slack and DM @Ultron to talk to your agent.',
+    howToUse: () => 'Open Slack and DM @Trinity to talk to your agent.',
   },
 ];
 
@@ -2047,7 +2062,7 @@ function MemorySection() {
               <Brain size={18} style={{ color: 'var(--color-accent-purple)' }} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Memory Backend</h3>
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Memory</h3>
               {statsError ? (
                 <div className="mt-0.5">
                   <p role="alert" className="text-xs break-words" style={{ color: 'var(--color-error)' }}>{statsError}</p>
@@ -2067,7 +2082,7 @@ function MemorySection() {
                     background: stats.entries > 0 ? 'var(--color-success)' : 'var(--color-text-tertiary)',
                   }} />
                   <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                    {stats.backend} &middot; {stats.entries.toLocaleString()} {stats.entries === 1 ? 'chunk' : 'chunks'}
+                    Working &middot; {stats.entries.toLocaleString()} {stats.entries === 1 ? 'note' : 'notes'} stored
                   </span>
                 </div>
               ) : (
@@ -2381,6 +2396,11 @@ export function DataSourcesPage() {
       </div>
 
       <div>
+        <p className="text-sm mb-5 max-w-2xl" style={{ color: 'var(--color-text-secondary)' }}>
+          {activeTab === 'sources' && 'Sources she copies onto this PC so she can search them, such as your mail or notes. This is for searching your own data. To let her use an app, connect it on the Dashboard.'}
+          {activeTab === 'messaging' && 'Ways to write to her when you are away from this PC. iMessage and SMS go through SendBlue, a paid service with US phone numbers that also needs a public address for this PC. Slack is free. The simplest way is Trinity’s own phone link: open Trinity live, Settings, Link phone.'}
+          {activeTab === 'memory' && 'Notes and files she keeps to answer from later. Store a text or a folder here, then search it. Everything stays on this PC.'}
+        </p>
         {activeTab === 'sources' && <DataSourcesSection />}
         {activeTab === 'messaging' && (
           firstAgent ? (

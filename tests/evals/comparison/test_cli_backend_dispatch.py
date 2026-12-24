@@ -8,15 +8,15 @@ from unittest.mock import patch
 import click
 import pytest
 
-from ultron.evals.cli import BACKENDS, _build_backend
+from trinity.evals.cli import BACKENDS, _build_backend
 
 
 class TestBuildBackendDispatch:
     def test_backends_dict_includes_external(self) -> None:
         assert "hermes" in BACKENDS
         assert "openclaw" in BACKENDS
-        assert "ultron-agent" in BACKENDS
-        assert "ultron-direct" in BACKENDS
+        assert "trinity-agent" in BACKENDS
+        assert "trinity-direct" in BACKENDS
 
     def test_unknown_backend_raises(self) -> None:
         with pytest.raises(click.UsageError, match="unknown backend"):
@@ -50,7 +50,7 @@ class TestBuildBackendDispatch:
             )
 
     def test_hermes_returns_hermes_backend(self) -> None:
-        from ultron.evals.comparison.third_party import (
+        from trinity.evals.comparison.third_party import (
             ThirdPartyConfig,
             ThirdPartyEntry,
         )
@@ -67,12 +67,12 @@ class TestBuildBackendDispatch:
         )
         with (
             patch(
-                "ultron.evals.backends.external.hermes_agent.load_third_party_config",
+                "trinity.evals.backends.external.hermes_agent.load_third_party_config",
                 return_value=cfg,
             ),
-            patch("ultron.evals.backends.external.hermes_agent.verify_commit_pin"),
+            patch("trinity.evals.backends.external.hermes_agent.verify_commit_pin"),
         ):
-            from ultron.evals.backends.external import HermesBackend
+            from trinity.evals.backends.external import HermesBackend
 
             backend = _build_backend(
                 backend_name="hermes",
